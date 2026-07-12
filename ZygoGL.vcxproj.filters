@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="zygogl">
+      <UniqueIdentifier>{43a3cab2-71e0-48c1-8a7c-14f2fbf22065}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="zygogl\camera">
+      <UniqueIdentifier>{9ce49d5f-c314-4cc0-ab4d-6f018d54e65d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="zygogl\core">
+      <UniqueIdentifier>{8f974dc2-4477-4ec8-a230-6212a1927b2e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="zygogl\debug">
+      <UniqueIdentifier>{cd0a3cec-3583-42ea-b125-183d863a5783}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="zygogl\draw">
+      <UniqueIdentifier>{14650ca7-8a03-4743-ad55-070ac58e7e9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="zygogl\input">
+      <UniqueIdentifier>{c0e016bb-097d-4fab-befd-246809873368}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="thirdparty">
+      <UniqueIdentifier>{5c0fecfd-ebba-4f0b-b3bc-0432742d7168}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="thirdparty\freeglut">
+      <UniqueIdentifier>{5a979058-0975-4257-b232-d42fa22ccb6e}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\zygogl\zygogl.h">
+      <Filter>zygogl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\camera\camera.h">
+      <Filter>zygogl\camera</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\camera\camera_controller.h">
+      <Filter>zygogl\camera</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\core\check.h">
+      <Filter>zygogl\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\core\glut_include.h">
+      <Filter>zygogl\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\core\state.h">
+      <Filter>zygogl\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\core\window.h">
+      <Filter>zygogl\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\debug\sim_keys.h">
+      <Filter>zygogl\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\debug\time_diagram.h">
+      <Filter>zygogl\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\draw\draw2.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\draw\draw3.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\draw\mesh.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\draw\terrain.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\draw\text.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\input\i_mouse_handler.h">
+      <Filter>zygogl\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\input\keyboard.h">
+      <Filter>zygogl\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\input\mouse.h">
+      <Filter>zygogl\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\freeglut\freeglut.h">
+      <Filter>thirdparty\freeglut</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\freeglut\freeglut_ext.h">
+      <Filter>thirdparty\freeglut</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\freeglut\freeglut_std.h">
+      <Filter>thirdparty\freeglut</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\freeglut\glut.h">
+      <Filter>thirdparty\freeglut</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\core\color_consts.h">
+      <Filter>zygogl\core</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\zygogl\camera\camera.cpp">
+      <Filter>zygogl\camera</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\camera\camera_controller.cpp">
+      <Filter>zygogl\camera</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\core\check.cpp">
+      <Filter>zygogl\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\core\state.cpp">
+      <Filter>zygogl\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\core\window.cpp">
+      <Filter>zygogl\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\debug\sim_keys.cpp">
+      <Filter>zygogl\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\debug\time_diagram.cpp">
+      <Filter>zygogl\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\draw2.cpp">
+      <Filter>zygogl\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\draw3.cpp">
+      <Filter>zygogl\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\mesh.cpp">
+      <Filter>zygogl\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\terrain.cpp">
+      <Filter>zygogl\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\text.cpp">
+      <Filter>zygogl\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\input\keyboard.cpp">
+      <Filter>zygogl\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\input\mouse.cpp">
+      <Filter>zygogl\input</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
