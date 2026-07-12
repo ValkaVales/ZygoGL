@@ -1,3 +1,4 @@
+#include <zygo/core/assert.h>
 #include <zygogl/core/state.h>
 #include <zygogl/core/window.h>
 #include <zygogl/core/glut_include.h>
@@ -8,7 +9,8 @@ namespace gl {
 
 namespace
 {
-  bool g_light_enabled = false;
+  bool g_light_enabled      = false;
+  int  g_no_lighting_depth  = 0;
 }
 
 
@@ -68,13 +70,20 @@ void setScale( Real x_scale, Real y_scale, Real z_scale )
 ScopedNoLighting::ScopedNoLighting()
   : was_enabled( g_light_enabled )
 {
-  if ( was_enabled )
+  ZgAssert( g_no_lighting_depth >= 0 );
+
+  if ( was_enabled && g_no_lighting_depth == 0 )
     glDisable( GL_LIGHTING );
+
+  ++g_no_lighting_depth;
 }
 
 ScopedNoLighting::~ScopedNoLighting()
 {
-  if ( was_enabled )
+  --g_no_lighting_depth;
+  ZgAssert( g_no_lighting_depth >= 0 );
+
+  if ( was_enabled && g_no_lighting_depth == 0 )
     glEnable( GL_LIGHTING );
 }
 

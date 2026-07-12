@@ -1,9 +1,12 @@
 @echo off
 
-set SOURCE=D:\VS\MyGL
+set SOURCE=D:\VS\ZygoGL
 
-set DEST=D:\VS\TestMyGlLib
-rem set DEST=D:\VS\TestPID
+rem set DEST=D:\VS\TestMyGlLib
+rem set DEST=D:\VS\TitanBrusok
+set DEST=D:\VS\TestPID
+
+
 rem set DEST=D:\VS\FlyingModels
 rem set DEST=D:\VS\PhysTest
 rem set DEST=D:\VS\_NeuroBook\CudaTest00
@@ -35,8 +38,8 @@ call:myMkDir %DEST%\lib
 call:myMkDir %DEST%\lib_release
 rem call:myMkDir %DEST%\include
 
-copy %SOURCE%\x64\Debug\MyGL.lib %DEST%\lib\
-copy %SOURCE%\x64\Release\MyGL.lib %DEST%\lib_release\
+copy %SOURCE%\x64\Debug\zygogl.lib %DEST%\lib\
+copy %SOURCE%\x64\Release\zygogl.lib %DEST%\lib_release\
 
 rem call:copyH common
 rem call:copyH graphics
@@ -49,10 +52,10 @@ rem call:copyH math\vector
 rem call:copyH math\segment
 rem call:copyH math\quaternion
 
-copy %SOURCE%\src\graphics\gl\freeglut.lib %DEST%\lib\
-copy %SOURCE%\src\graphics\gl\freeglut.lib %DEST%\lib_release\
-copy %SOURCE%\src\graphics\gl\freeglut.dll %DEST%\x64\Debug\
-copy %SOURCE%\src\graphics\gl\freeglut.dll %DEST%\x64\Release\
+copy %SOURCE%\src\thirdparty\freeglut\freeglut.lib %DEST%\lib\
+copy %SOURCE%\src\thirdparty\freeglut\freeglut.lib %DEST%\lib_release\
+copy %SOURCE%\src\thirdparty\freeglut\freeglut.dll %DEST%\x64\Debug\
+copy %SOURCE%\src\thirdparty\freeglut\freeglut.dll %DEST%\x64\Release\
 
 goto:eof
 

@@ -112,9 +112,12 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Lib>
-      <AdditionalLibraryDirectories>lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>lib;src\thirdparty\freeglut</AdditionalLibraryDirectories>
       <AdditionalDependencies>freeglut.lib;zygocore.lib</AdditionalDependencies>
     </Lib>
+    <PostBuildEvent>
+      <Command>copy_after_build.bat</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -135,8 +138,11 @@
     </Link>
     <Lib>
       <AdditionalDependencies>freeglut.lib;zygocore.lib</AdditionalDependencies>
-      <AdditionalLibraryDirectories>lib_release</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>lib_release;src\thirdparty\freeglut</AdditionalLibraryDirectories>
     </Lib>
+    <PostBuildEvent>
+      <Command>copy_after_build.bat</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="src\thirdparty\freeglut\freeglut.h" />

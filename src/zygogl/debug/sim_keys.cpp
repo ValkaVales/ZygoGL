@@ -8,7 +8,7 @@ namespace gl {
 
 namespace
 {
-  ISimControl * g_sim = nullptr;
+  SimClock* g_sim = nullptr;
 
   class StandardKeys : public KeyCallback
   {
@@ -23,13 +23,13 @@ namespace
 
       case ' ':
         if ( g_sim )
-          g_sim->togglePaused();
+          g_sim->togglePause();
         break;
 
       case 's':
       case 'S':
         if ( g_sim )
-          g_sim->oneStep();
+          g_sim->requestSteps( 1 );
         break;
 
       case '2':
@@ -57,7 +57,7 @@ namespace
 }
 
 
-void installStandardSimKeys( ISimControl * sim )
+void installStandardSimKeys( SimClock* sim )
 {
   g_sim = sim;
 

@@ -24,7 +24,9 @@ void drawLine2( Vector2 const & p1, Vector2 const & p2, uint color );
 // Lighting isn't affected here (RAII can't be pulled through calls) — if necessary, wrap it in ScopedNoLighting yourself.
 void startDrawingLines2   ( Real x, Real y, uint color );
 void continueDrawingLines2( Real x, Real y );
+void finishDrawingLines2();
 
+//
 void drawRect2( Real x1, Real y1  , Real x2, Real y2  , uint color );
 void drawRect2( Vector2 const & p1, Vector2 const & p2, uint color );
 

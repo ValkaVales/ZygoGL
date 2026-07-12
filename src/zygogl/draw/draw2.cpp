@@ -57,6 +57,11 @@ void continueDrawingLines2( Real x, Real y )
   glVertex2d( sx( x ), sy( y ) );
 }
 
+void finishDrawingLines2()
+{
+  glEnd();
+}
+
 void drawRect2( Real x1, Real y1, Real x2, Real y2, uint color )
 {
   ScopedNoLighting no_lighting;
