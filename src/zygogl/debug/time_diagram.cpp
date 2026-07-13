@@ -1,4 +1,5 @@
-﻿#include <zygo/math/common/scalar.h>
+﻿#include <zygo/core/assert.h>
+#include <zygo/math/common/scalar.h>
 #include <zygo/math/common/color.h>
 #include <zygogl/debug/time_diagram.h>
 #include <zygogl/core/state.h>
@@ -6,7 +7,6 @@
 #include <zygogl/draw/draw2.h>
 #include <zygogl/draw/text.h>
 #include <zygogl/core/glut_include.h>
-#include <assert.h>
 #include <stdio.h>
 
 
@@ -20,6 +20,25 @@ const uint PARAMS_MIN_CAPACITY = 16;
 const Real FONT_H = (Real)16.0;
 }
 
+
+TimeDiagram::Params::Params(
+    char const*     name,
+    uint            curves_count,
+    Vector2 const&  pos,
+    Vector2 const&  size,
+    Real            time_window,
+    Real            expected_dt,
+    bool            common_offset_and_scale
+  )
+  : name          ( name )
+  , curves_count  ( curves_count )
+  , pos           ( pos )
+  , size          ( size )
+  , time_window   ( time_window )
+  , expected_dt   ( expected_dt )
+  , common_offset_and_scale ( common_offset_and_scale )
+{
+}
 
 uint TimeDiagram::Params::calcCapacity() const
 {
@@ -35,10 +54,10 @@ TimeDiagram::TimeDiagram( Params const & params )
   , cur_val_item ( nullptr )
   , scale_x      ( params.time_window / params.size.x )
 {
-  assert( params.curves_count >= 1 );
-  assert( params.size.x > REAL_ZERO && params.size.y > REAL_ZERO );
-  assert( params.time_window > REAL_ZERO );
-  assert( params.expected_dt > REAL_ZERO );
+  ZgAssert( params.curves_count >= 1 );
+  ZgAssert( params.size.x > REAL_ZERO && params.size.y > REAL_ZERO );
+  ZgAssert( params.time_window > REAL_ZERO );
+  ZgAssert( params.expected_dt > REAL_ZERO );
 
   offset_y.resize( params.curves_count, REAL_ZERO );
   scale_y .resize( params.curves_count, REAL_ONE );
@@ -49,36 +68,25 @@ void TimeDiagram::setCurveNames( std::vector<std::string> const & names )
   curve_names = names;
 }
 
-void TimeDiagram::startAddingValues( Real dt )
+void TimeDiagram::createNewCurValItem( Real dt )
 {
   // The buffer owns items by value; emplace constructs in place (and drops the oldest item when full).
   cur_val_item = &values.emplace( dt );
 }
 
-void TimeDiagram::addValue( Real val )
+void TimeDiagram::addValue_toCurValItem( Real val )
 {
-  assert( cur_val_item );
-  assert( cur_val_item->val.size() < (size_t)params.curves_count );
+  ZgAssert( cur_val_item );
+  ZgAssert( cur_val_item->val.size() < (size_t)params.curves_count );
 
   cur_val_item->val.push_back( val );
 }
 
-void TimeDiagram::addValue( Real val, Real dt )
+void TimeDiagram::addVectorAsThreeValues_toCurValItem( Vector3 const & v )
 {
-  assert( params.curves_count == 1 );
-
-  startAddingValues( dt );
-  addValue( val );
-}
-
-void TimeDiagram::addValues( Vector3 const & v, Real dt )
-{
-  assert( params.curves_count == 3 );
-
-  startAddingValues( dt );
-  addValue( v.x );
-  addValue( v.y );
-  addValue( v.z );
+  addValue_toCurValItem( v.x );
+  addValue_toCurValItem( v.y );
+  addValue_toCurValItem( v.z );
 }
 
 void TimeDiagram::drawCurve( uint curve_idx ) const
@@ -92,7 +100,7 @@ void TimeDiagram::drawCurve( uint curve_idx ) const
   {
     ValItem const & cur = values[i];
 
-    // Protection against an incomplete element (e.g. startAddingValues ​​was called, but not all addValues).
+    // Protection against an incomplete element (e.g. createNewCurValItem ​​was called, but not all addValues).
     if ( curve_idx >= cur.val.size() )
       continue;
 
@@ -192,7 +200,7 @@ std::vector<MinMax> TimeDiagram::recalcOffsetAndScaleY() const
     for ( int j = 0; j < (int)minmax_vals.size(); ++j )
       minmax.upd( minmax_vals[j] );
 
-    // A flat (or empty) signal gives diff() == 0 -> scale_y == 0  ->  division by zero in drawCurve().
+    // A flat (or empty) signal gives  diff() == 0  ->  scale_y == 0  ->  division by zero in drawCurve().
     Real diff = minmax.diff();
     if ( diff < EPSILON )
       diff = REAL_ONE;

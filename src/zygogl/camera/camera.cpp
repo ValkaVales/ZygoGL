@@ -1,4 +1,5 @@
 ﻿#include <zygo/math/quaternion/quaternion.h>
+#include <zygo/math/common/scalar.h>
 #include <zygogl/camera/camera.h>
 #include <zygogl/core/glut_include.h>
 
@@ -15,6 +16,9 @@ namespace
   const Real DEFAULT_MAX_VIEW_DISTANCE = (Real)3000.0;
 
   const Real DEFAULT_ZOOM_2D_SPEED_COEFF  = (Real)1.1;
+
+  const Real MIN_ZOOM_2D = (Real)0.001;
+  const Real MAX_ZOOM_2D = (Real)1000.0;
 
   const int  DEFAULT_WINDOW_W = 1910;
   const int  DEFAULT_WINDOW_H = 1010;
@@ -112,7 +116,8 @@ void Camera::updateScreen()
 {
   switch ( mode )
   {
-  case Mode::D2_NORMAL  :  applyTextOrtho   ();   break;
+  //case Mode::D2_NORMAL  :  applyTextOrtho   ();   break;
+  case Mode::D2_NORMAL  :  setOrthoTopLeft  ();   break;
   case Mode::D2_CENTERED:  setOrthoCentered ();   break;
   case Mode::D3         :  setPerspective   ();   break;
   }
@@ -134,7 +139,7 @@ void Camera::setPerspective()
   if ( height < REAL_ONE )
     height = REAL_ONE;
 
-  Real ratio = (Real)screen_width / height;
+  GLdouble ratio = (GLdouble)screen_width / height;
 
   gluPerspective( fov, ratio, 1.0, z_far_clip );
   glMatrixMode( GL_MODELVIEW );
@@ -146,10 +151,37 @@ void Camera::setOrthoCentered()
 {
   glMatrixMode( GL_PROJECTION );
   glLoadIdentity();
-
+/*
   int w2 = screen_width  / 2;
   int h2 = screen_height / 2;
   gluOrtho2D( -w2, w2, -h2, h2 );
+*/
+  GLdouble half_w = screen_width  * 0.5 * shift_zoom_2d.zoom;
+  GLdouble half_h = screen_height * 0.5 * shift_zoom_2d.zoom;
+
+  gluOrtho2D(
+    shift_zoom_2d.x_shift - half_w,
+    shift_zoom_2d.x_shift + half_w,
+    shift_zoom_2d.y_shift - half_h,
+    shift_zoom_2d.y_shift + half_h
+  );
+
+  glMatrixMode( GL_MODELVIEW );
+  glLoadIdentity();
+}
+
+void Camera::setOrthoTopLeft()
+{
+  glViewport( 0, 0, screen_width, screen_height );
+
+  GLdouble left   = shift_zoom_2d.x_shift;
+  GLdouble top    = shift_zoom_2d.y_shift;
+  GLdouble right  = left + screen_width  * shift_zoom_2d.zoom;
+  GLdouble bottom = top  + screen_height * shift_zoom_2d.zoom;
+
+  glMatrixMode( GL_PROJECTION );
+  glLoadIdentity();
+  gluOrtho2D( left, right, bottom, top );
 
   glMatrixMode( GL_MODELVIEW );
   glLoadIdentity();
@@ -232,6 +264,7 @@ void Camera::zoom( Real delta )
     if ( delta > REAL_ZERO )  shift_zoom_2d.zoom *= zoom_2d_speed_coeff;
     else                      shift_zoom_2d.zoom /= zoom_2d_speed_coeff;
 
+    toRange( shift_zoom_2d.zoom, MIN_ZOOM_2D, MAX_ZOOM_2D );
     return;
   }
 

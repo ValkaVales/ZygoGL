@@ -4,7 +4,8 @@ set SOURCE=D:\VS\ZygoGL
 
 rem set DEST=D:\VS\TestMyGlLib
 rem set DEST=D:\VS\TitanBrusok
-set DEST=D:\VS\TestPID
+rem set DEST=D:\VS\TestPID
+set DEST=D:\VS\PhysRigidBody
 
 
 rem set DEST=D:\VS\FlyingModels

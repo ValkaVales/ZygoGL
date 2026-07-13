@@ -90,6 +90,7 @@ public:
 
   void setPerspective();
   void setOrthoCentered();
+  void setOrthoTopLeft();
 
   void rotateHorizontal( Real angle, bool left_mouse_button_pressed );
   void rotateVertical  ( Real angle, bool left_mouse_button_pressed );

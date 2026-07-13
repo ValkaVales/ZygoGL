@@ -62,6 +62,8 @@ void print2( Real x, Real y, char const * text, Font font, Align align )
   if ( !text )
     return;
 
+  ScopedTextOrtho text_mode;
+
   if ( align == Align::Right )
     x -= textWidth( text, font );
 
