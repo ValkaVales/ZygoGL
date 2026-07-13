@@ -22,17 +22,18 @@ CameraController::~CameraController()
     removeMouseHandler( this );
 }
 
-void CameraController::onDown( int x, int y )
+void CameraController::onDown( int x, int y, MouseButton button )
 {
+  // Anchor for any button, so an MMB/RMB drag does not start with a jump.
   last_x = x;
   last_y = y;
 }
 
-void CameraController::onUp( int /*x*/, int /*y*/ )
+void CameraController::onUp( int x, int y, MouseButton button )
 {
 }
 
-void CameraController::onMove( int x, int y, bool left_button_pressed )
+void CameraController::onMove( int x, int y ) // , bool left_button_pressed
 {
   int dx = x - last_x;
   int dy = y - last_y;
@@ -40,18 +41,13 @@ void CameraController::onMove( int x, int y, bool left_button_pressed )
   last_x = x;
   last_y = y;
 
-  if ( ctrlActive() )
-  {
-    // Panning: Speed ​​is tied to the distance to the point of view, so that the scene "follows the cursor" at any zoom level.
-    Real k = camera->viewDistance() * pan_speed;
-
-    camera->moveLeft( dx * k );
-    camera->moveUp  ( dy * k );
-  } else
-  {
-    camera->rotateHorizontal( -rotate_speed * dx, left_button_pressed );
-    camera->rotateVertical  (  rotate_speed * dy, left_button_pressed );
-  }
+  if ( middleButtonPressed() || ctrlActive() )
+    pan( dx, dy );
+  else
+  if ( rightButtonPressed() )
+    dolly( dy );
+  else
+    orbit( dx, dy );
 
   camera->updateCameraPos();
 }
@@ -65,6 +61,28 @@ void CameraController::onWheel( int /*x*/, int /*y*/, int direction )
 
   camera->zoom( direction > 0 ? -speed : speed );
   camera->updateCameraPos();
+}
+
+void CameraController::orbit( int dx, int dy )
+{
+  camera->rotateHorizontal( -rotate_speed * dx, leftButtonPressed() );
+  camera->rotateVertical  (  rotate_speed * dy, leftButtonPressed() );
+}
+
+void CameraController::pan( int dx, int dy )
+{
+  // Speed is tied to the view distance, so the scene follows the cursor
+  // at any zoom level.
+  Real k = camera->viewDistance() * pan_speed;
+
+  camera->moveLeft( dx * k );
+  camera->moveUp  ( dy * k );
+}
+
+void CameraController::dolly( int dy )
+{
+  // Distance-proportional, so it feels the same at any scale.
+  camera->zoom( dy * camera->viewDistance() * dolly_speed );
 }
 
 } // namespace gl

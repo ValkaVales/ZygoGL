@@ -29,7 +29,14 @@ namespace
       case 's':
       case 'S':
         if ( g_sim )
-          g_sim->requestSteps( 1 );
+          g_sim->pauseOrStepOnce();
+        break;
+
+      case 'r':
+      case 'R':
+        camera().resetPosition();
+        camera().updateCameraPos();
+        postRedisplay();
         break;
 
       case '2':

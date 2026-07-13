@@ -3,9 +3,10 @@
 // Standard keys for simulations:
 //    Space     — pause
 //    S / s     — step one step
+//    R / r     - reset camera to initial position
 //    Esc       — exit (requestExit)
-//    Shift+2   — D2_NORMAL camera mode
-//    Shift+3   — D3 camera mode
+//    Shift+2   — camera mode D2_NORMAL
+//    Shift+3   — camera mode D3
 
 #include <zygo/app/sim_clock.h>
 

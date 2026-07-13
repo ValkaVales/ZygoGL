@@ -11,28 +11,39 @@ namespace
 {
   std::vector<IMouseHandler*> g_handlers;
 
-  bool g_left_button_pressed = false;
-  int  g_modifiers           = 0;
+  bool g_button_pressed[3] = { false, false, false }; // indexed by MouseButton
+  int  g_modifiers = 0;
 
+
+  bool toMouseButton( int glut_button, MouseButton & out )
+  {
+    switch ( glut_button )
+    {
+    case GLUT_LEFT_BUTTON:   out = MouseButton::Left;   return true;
+    case GLUT_MIDDLE_BUTTON: out = MouseButton::Middle; return true;
+    case GLUT_RIGHT_BUTTON:  out = MouseButton::Right;  return true;
+    }
+
+    return false; // extra buttons / X11 wheel pseudo-buttons are ignored
+  }
 
   void processMouse( int button, int state, int x, int y )
   {
     g_modifiers = glutGetModifiers();
 
-    if ( state == GLUT_DOWN && button == GLUT_LEFT_BUTTON )
-    {
-      g_left_button_pressed = true;
-      for ( size_t i = 0; i < g_handlers.size(); ++i )
-        g_handlers[i]->onDown( x, y );
+    MouseButton mouse_button;
+    if ( !toMouseButton( button, mouse_button ) )
       return;
-    }
 
-    if ( state == GLUT_UP && button == GLUT_LEFT_BUTTON )
+    bool pressed = ( state == GLUT_DOWN );
+    g_button_pressed[(int)mouse_button] = pressed;
+
+    for ( size_t i = 0; i < g_handlers.size(); ++i )
     {
-      g_left_button_pressed = false;
-      for ( size_t i = 0; i < g_handlers.size(); ++i )
-        g_handlers[i]->onUp( x, y );
-      return;
+      if ( pressed )
+        g_handlers[i]->onDown( x, y, mouse_button );
+      else
+        g_handlers[i]->onUp( x, y, mouse_button );
     }
   }
 
@@ -40,7 +51,7 @@ namespace
   {
     g_modifiers = glutGetModifiers();
     for ( size_t i = 0; i < g_handlers.size(); ++i )
-      g_handlers[i]->onMove( x, y, g_left_button_pressed );
+      g_handlers[i]->onMove( x, y );
   }
 
   void processWheel( int /*button*/, int dir, int x, int y )
@@ -67,10 +78,9 @@ void removeMouseHandler( IMouseHandler * handler )
     g_handlers.erase( it );
 }
 
-bool leftButtonPressed()
-{
-  return g_left_button_pressed;
-}
+bool leftButtonPressed  () { return g_button_pressed[(int)MouseButton::Left  ]; }
+bool middleButtonPressed() { return g_button_pressed[(int)MouseButton::Middle]; }
+bool rightButtonPressed () { return g_button_pressed[(int)MouseButton::Right ]; }
 
 
 bool ctrlActive () { return ( g_modifiers & GLUT_ACTIVE_CTRL  ) != 0; }
