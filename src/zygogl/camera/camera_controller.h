@@ -38,9 +38,9 @@ public:
   CameraController& operator=( CameraController const& ) = delete;
 
   Real rotate_speed = (Real)0.001;
-  Real zoom_speed   = (Real)10.0;            // wheel: view-distance units per notch
+  Real zoom_speed   = (Real)2.0;             // wheel: view-distance units per notch
   Real pan_speed    = (Real)(1.0 / 1200.0);  // scaled by viewDistance()
-  Real dolly_speed  = (Real)0.005;           // RMB drag: fraction of viewDistance() per pixel; 0 disables
+  Real dolly_speed  = (Real)0.01;            // RMB drag: fraction of viewDistance() per pixel; 0 disables
 
   // IMouseHandler:
   void onDown ( int x, int y, MouseButton button ) override;

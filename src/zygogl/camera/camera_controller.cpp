@@ -22,7 +22,7 @@ CameraController::~CameraController()
     removeMouseHandler( this );
 }
 
-void CameraController::onDown( int x, int y, MouseButton button )
+void CameraController::onDown( int x, int y, MouseButton /*button*/ )
 {
   // Anchor for any button, so an MMB/RMB drag does not start with a jump.
   last_x = x;
@@ -33,7 +33,7 @@ void CameraController::onUp( int x, int y, MouseButton button )
 {
 }
 
-void CameraController::onMove( int x, int y ) // , bool left_button_pressed
+void CameraController::onMove( int x, int y )
 {
   int dx = x - last_x;
   int dy = y - last_y;
@@ -52,14 +52,15 @@ void CameraController::onMove( int x, int y ) // , bool left_button_pressed
   camera->updateCameraPos();
 }
 
-void CameraController::onWheel( int /*x*/, int /*y*/, int direction )
+void CameraController::onWheel( int x, int y, int direction )
 {
   Real speed = zoom_speed;
 
   if ( ctrlActive() )
     speed *= (Real)10.0;
 
-  camera->zoom( direction > 0 ? -speed : speed );
+  // Zoom toward the point under the cursor (falls back to center zoom when there is no geometry there).
+  camera->zoomToCursor( x, y, direction > 0 ? -speed : speed );
   camera->updateCameraPos();
 }
 

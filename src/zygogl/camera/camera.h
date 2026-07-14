@@ -1,9 +1,11 @@
 ﻿#pragma once
 
-// Camera: perspective/ortho, orbital control, global scale.
+// Camera: perspective/ortho, orbital control, world scale.
 
+#include <zygo/core/types.h>
+#include <zygo/math/vector/vec2.h>
 #include <zygo/math/vector/vec3.h>
-
+#include <zygo/math/quaternion/quaternion.h>
 
 namespace zygo {
 namespace gl {
@@ -13,8 +15,8 @@ class Camera
 public:
   enum class Mode
   {
-    D2_NORMAL,    // pixel ortho projection, (0,0) at the top left, Y down
-    D2_CENTERED,  // ortho projection with (0,0) at the center of the screen
+    D2_NORMAL,    // pixel ortho projection, (0,0) at the top-left corner, Y down
+    D2_CENTERED,  // ortho projection with (0,0) at the screen center
     D3            // perspective
   };
 
@@ -47,8 +49,8 @@ private:
   Vector3 up;
 
   // World scale.
-  // Applied ONCE at the view matrix level (glScaled in updateCameraPos), so it's also valid for rotated bodies.
-  // GL_NORMALIZE is enabled in gl::init(), so GL itself handles normals.
+  // Applied ONCE at the view-matrix level (glScaled in updateCameraPos), so it stays correct for rotated bodies too.
+  // GL_NORMALIZE is enabled in gl::init(), so GL fixes the normals.
   Vector3 world_scale;
 
   Real view_distance;
@@ -95,7 +97,13 @@ public:
   void rotateHorizontal( Real angle, bool left_mouse_button_pressed );
   void rotateVertical  ( Real angle, bool left_mouse_button_pressed );
 
+  // Zoom toward the world point under the given window pixel (GLUT coords, origin top-left).
+  // Keeps that point fixed on screen.
+  // Falls back to zoom() toward the view point when there is no geometry under the cursor.
+  // Requires a frame to have been drawn (reads the depth buffer).
+  void zoomToCursor ( int x, int y, Real delta );
   void zoom         ( Real delta );
+  
   void moveLeft     ( Real delta );
   void moveRight    ( Real delta );
   void moveUp       ( Real delta );
@@ -104,21 +112,25 @@ public:
   void moveBackward ( Real delta );
 
   // Sets the view matrix (gluLookAt + world scale).
-  // Should be called at the beginning of each frame in 3D mode.
+  // Call at the start of every frame in 3D mode.
   void updateCameraPos();
 
   // Text ortho-projection (for overlays: text, diagrams).
   // Externally, use the ScopedTextOrtho class (see draw/text.h), it guarantees push/pop pairing.
   //bool isTextOrthoPermanent() const { return mode == Mode::D2_NORMAL; }
 
-  void pushTextOrtho(); // save matrices and enable text ortho projection.
-  void popTextOrtho();  // return to the way it was (strictly paired with pushTextOrtho).
+  void pushTextOrtho(); // save matrices and switch on the text ortho projection.
+  void popTextOrtho();  // restore (strictly paired with pushTextOrtho).
 
 private:
-  void applyTextOrtho( bool apply_shift_zoom ); // Enable text ortho projection WITHOUT saving matrices
+  void applyTextOrtho( bool apply_shift_zoom ); // switch on the text ortho projection WITHOUT saving matrices
   void updateScreen();
 
   bool isMode2D() const;
+
+  // World point under a window pixel via depth read + unproject.
+  // Returns false when the pixel shows background (far plane).
+  bool worldPointUnderCursor( int x, int y, Vector3 & out ) const;
 
   Vector3 viewPoint() const { return pos + view * view_distance; }
   void restorePos( Vector3 const & view_point ) { pos = view_point - view * view_distance; }

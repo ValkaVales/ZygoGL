@@ -11,7 +11,7 @@ namespace gl {
 namespace
 {
   const Real DEFAULT_FOV               = (Real)45.0;
-  const Real DEFAULT_Z_FAR_CLIP        = (Real)5000.0;
+  const Real DEFAULT_Z_FAR_CLIP        = (Real)25000.0;
   const Real DEFAULT_VIEW_DISTANCE     = (Real)50.0;
   const Real DEFAULT_MIN_VIEW_DISTANCE = (Real)30.0;
   const Real DEFAULT_MAX_VIEW_DISTANCE = (Real)3000.0;
@@ -24,11 +24,9 @@ namespace
   const int  DEFAULT_WINDOW_W = 1910;
   const int  DEFAULT_WINDOW_H = 1010;
 
-  inline void clampTo( Real & v, Real lo, Real hi )
-  {
-    if ( v < lo ) v = lo;
-    if ( v > hi ) v = hi;
-  }
+  // Vertical rotation is stopped this close to the poles (world +Z/-Z) so/ the view can never flip over the top.
+  // sin(89 deg); raise toward 1.0 to allow steeper looks, lower for a wider dead zone.
+  const Real MAX_PITCH_SIN = (Real)0.99984769515639127;
 }
 
 
@@ -139,8 +137,7 @@ void Camera::setPerspective()
   glViewport( 0, 0, screen_width, screen_height );
 
   Real height = (Real)screen_height;
-  if ( height < REAL_ONE )
-    height = REAL_ONE;
+  applyMin( height, REAL_ONE );
 
   GLdouble ratio = (GLdouble)screen_width / height;
 
@@ -285,7 +282,7 @@ void Camera::rotateHorizontal( Real angle, bool left_mouse_button_pressed )
 
   Vector3 to = viewPoint();
 
-  Vector3 normal( REAL_ZERO, REAL_ZERO, REAL_ONE ); // the "up" vector of the world
+  Vector3 normal( REAL_ZERO, REAL_ZERO, REAL_ONE ); // world "up" vector
   Quaternion::rotateCameraVectors( normal, angle, pos, view, up );
 
   restorePos( to );
@@ -306,8 +303,26 @@ void Camera::rotateVertical( Real angle, bool left_mouse_button_pressed )
 
   Vector3 to = viewPoint();
 
+  Vector3 saved_view = view;
+  Vector3 saved_up   = up;
+  Vector3 saved_pos  = pos;
+
   Vector3 left = up.crossProduct( view );
   Quaternion::rotateCameraVectors( left, angle, pos, view, up );
+
+  // Pole guard: reject a rotation that pushes the view closer to vertical (world +Z/-Z) than the limit.
+  // Rotations that move back toward the horizon are always allowed, so the camera recovers if it ever starts past the limit.
+  // For a unit view vector, |view.z| is the sine of the pitch angle, so the whole test is just a compare - no trig, sign-safe.
+  Real new_pitch_sin   = std::abs( view.z );
+  Real saved_pitch_sin = std::abs( saved_view.z );
+
+  if ( new_pitch_sin > MAX_PITCH_SIN && new_pitch_sin > saved_pitch_sin )
+  {
+    view = saved_view;
+    up   = saved_up;
+    pos  = saved_pos;
+    return;
+  }
 
   restorePos( to );
 }
@@ -327,9 +342,42 @@ void Camera::zoom( Real delta )
   Vector3 to = viewPoint();
 
   view_distance += delta;
-  clampTo( view_distance, min_view_distance, max_view_distance );
+  toRange( view_distance, min_view_distance, max_view_distance );
 
   restorePos( to );
+}
+
+void Camera::zoomToCursor( int x, int y, Real delta )
+{
+  if ( isMode2D() )
+  {
+    zoom( delta );   // 2D keeps the existing shift/zoom behavior
+    return;
+  }
+
+  Real old_distance = view_distance;
+
+  Real new_distance = old_distance + delta;
+  toRange( new_distance, min_view_distance, max_view_distance );
+
+  if ( eq( new_distance, old_distance ) ) // fully clamped, nothing to do
+    return;
+
+  Vector3 target;
+  if ( !worldPointUnderCursor( x, y, target ) )
+  {
+    zoom( delta );    // no geometry under the cursor -> zoom toward the center
+    return;
+  }
+
+  // Scale the camera position (and, implicitly, the look-at target) about
+  // the point under the cursor. Because both endpoints are scaled about the
+  // same point, the view direction is preserved and the new eye-to-target
+  // distance is exactly (new_distance / old_distance) * old_distance.
+  Real s = new_distance / old_distance;
+
+  pos           = target + ( pos - target ) * s;
+  view_distance = new_distance;
 }
 
 void Camera::moveLeft( Real delta )
@@ -398,8 +446,43 @@ void Camera::updateCameraPos()
   );
 
   // World scale: one glScaled instead of multiplying each coordinate in each draw function.
-  // This is also correct for rotated bodies.
+  // For rotated bodies this is also correct.
   glScaled( world_scale.x, world_scale.y, world_scale.z );
+}
+
+bool Camera::worldPointUnderCursor( int x, int y, Vector3 & out ) const
+{
+  GLint    viewport[4];
+  GLdouble modelview[16];
+  GLdouble projection[16];
+
+  // These reflect the last updateCameraPos() (the previous frame), i.e. the
+  // current camera pose - exactly what we want for picking.
+  glGetIntegerv( GL_VIEWPORT,          viewport );
+  glGetDoublev ( GL_MODELVIEW_MATRIX,  modelview );
+  glGetDoublev ( GL_PROJECTION_MATRIX, projection );
+
+  // GLUT gives Y from the top, OpenGL wants it from the bottom.
+  int gl_y = viewport[3] - y - 1;
+
+  GLfloat depth = 0.0f;
+  glReadPixels( x, gl_y, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth );
+
+  if ( depth >= 1.0f )
+    return false;   // background / far plane - no geometry to zoom toward
+
+  GLdouble wx = 0.0, wy = 0.0, wz = 0.0;
+  if ( gluUnProject( (GLdouble)x, (GLdouble)gl_y, (GLdouble)depth,
+                     modelview, projection, viewport, &wx, &wy, &wz ) != GL_TRUE )
+    return false;
+
+  // modelview includes the world scale (glScaled), so unproject returns a
+  // point in pre-scale space. pos/view live in gluLookAt space (after the
+  // scale), so convert back. With the default scale (1,1,1) this is a no-op.
+  out = Vector3( (Real)wx * world_scale.x,
+                 (Real)wy * world_scale.y,
+                 (Real)wz * world_scale.z );
+  return true;
 }
 
 } // namespace gl
