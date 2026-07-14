@@ -9,8 +9,9 @@ namespace gl {
 
 namespace
 {
-  bool g_light_enabled      = false;
-  int  g_no_lighting_depth  = 0;
+  bool g_light_enabled    = false;
+  //int  g_no_lighting_depth  = 0;
+  int  g_text_ortho_depth = 0;
 }
 
 
@@ -68,23 +69,87 @@ void setScale( Real x_scale, Real y_scale, Real z_scale )
 
 // ------------------------------------------------------------------------------------ ScopedNoLighting
 ScopedNoLighting::ScopedNoLighting()
-  : was_enabled( g_light_enabled )
+  : owns_state             ( g_text_ortho_depth == 0 )
+  , matrices_pushed        ( false )
+  , lighting_was_enabled   ( false )
+  , depth_test_was_enabled ( false )
+  , depth_write_was_enabled( false )
+  , previous_matrix_mode   ( GL_MODELVIEW )
+  , previous_viewport      { 0, 0, 0, 0 }
 {
-  ZgAssert( g_no_lighting_depth >= 0 );
+  ZgAssert( g_text_ortho_depth >= 0 );
+  ++g_text_ortho_depth;
 
-  if ( was_enabled && g_no_lighting_depth == 0 )
-    glDisable( GL_LIGHTING );
+  // Nested guards do not touch OpenGL state.
+  if ( !owns_state )
+    return;
 
-  ++g_no_lighting_depth;
+  GLint matrix_mode = GL_MODELVIEW;
+  glGetIntegerv( GL_MATRIX_MODE, &matrix_mode );
+  previous_matrix_mode = (int)matrix_mode;
+
+  GLint viewport[4] = {};
+  glGetIntegerv( GL_VIEWPORT, viewport );
+
+  for ( int i = 0; i < 4; ++i )
+    previous_viewport[i] = (int)viewport[i];
+
+  lighting_was_enabled =
+    glIsEnabled( GL_LIGHTING ) == GL_TRUE;
+
+  depth_test_was_enabled =
+    glIsEnabled( GL_DEPTH_TEST ) == GL_TRUE;
+
+  GLboolean depth_write = GL_TRUE;
+  glGetBooleanv( GL_DEPTH_WRITEMASK, &depth_write );
+
+  depth_write_was_enabled =
+    depth_write == GL_TRUE;
+
+  camera().pushTextOrtho();
+  matrices_pushed = true;
+
+  glDisable( GL_LIGHTING );
+  glDisable( GL_DEPTH_TEST );
+  glDepthMask( GL_FALSE );
 }
 
 ScopedNoLighting::~ScopedNoLighting()
 {
-  --g_no_lighting_depth;
-  ZgAssert( g_no_lighting_depth >= 0 );
+  ZgAssert( g_text_ortho_depth > 0 );
 
-  if ( was_enabled && g_no_lighting_depth == 0 )
+  --g_text_ortho_depth;
+
+  if ( !owns_state )
+    return;
+
+  if ( matrices_pushed )
+    camera().popTextOrtho();
+
+  glViewport(
+    previous_viewport[0],
+    previous_viewport[1],
+    previous_viewport[2],
+    previous_viewport[3]
+  );
+
+  glDepthMask(
+    depth_write_was_enabled
+    ? GL_TRUE
+    : GL_FALSE
+  );
+
+  if ( depth_test_was_enabled )
+    glEnable( GL_DEPTH_TEST );
+  else
+    glDisable( GL_DEPTH_TEST );
+
+  if ( lighting_was_enabled )
     glEnable( GL_LIGHTING );
+  else
+    glDisable( GL_LIGHTING );
+
+  glMatrixMode( previous_matrix_mode );
 }
 
 } // namespace gl

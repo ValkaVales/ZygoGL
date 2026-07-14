@@ -38,7 +38,7 @@ namespace
 ScopedTextOrtho::ScopedTextOrtho()
   : pushed( false )
 {
-  if ( g_text_ortho_depth == 0 && !camera().isTextOrthoPermanent() )
+  if ( g_text_ortho_depth == 0 ) // && !camera().isTextOrthoPermanent() )
   {
     camera().pushTextOrtho();
     pushed = true;

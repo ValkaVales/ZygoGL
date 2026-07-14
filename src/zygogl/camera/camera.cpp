@@ -1,4 +1,5 @@
-﻿#include <zygo/math/quaternion/quaternion.h>
+﻿#include <zygo/core/assert.h>
+#include <zygo/math/quaternion/quaternion.h>
 #include <zygo/math/common/scalar.h>
 #include <zygogl/camera/camera.h>
 #include <zygogl/core/glut_include.h>
@@ -106,6 +107,9 @@ void Camera::resetPosition()
 
 void Camera::reshape( int width, int height )
 {
+  ZgAssert( width  > 1 );
+  ZgAssert( height > 1 );
+
   screen_width  = width;
   screen_height = height;
 
@@ -116,10 +120,9 @@ void Camera::updateScreen()
 {
   switch ( mode )
   {
-  //case Mode::D2_NORMAL  :  applyTextOrtho   ();   break;
-  case Mode::D2_NORMAL  :  setOrthoTopLeft  ();   break;
-  case Mode::D2_CENTERED:  setOrthoCentered ();   break;
-  case Mode::D3         :  setPerspective   ();   break;
+  case Mode::D2_NORMAL  :  applyTextOrtho   ( true ); break;
+  case Mode::D2_CENTERED:  setOrthoCentered ();       break;
+  case Mode::D3         :  setPerspective   ();       break;
   }
 }
 
@@ -149,27 +152,36 @@ void Camera::setPerspective()
 
 void Camera::setOrthoCentered()
 {
+  int width  = screen_width;
+  int height = screen_height;
+  applyMin( width , 1 );
+  applyMin( height, 1 );
+
+  Real half_width  = (Real)width  * (Real)0.5 * shift_zoom_2d.zoom;
+  Real half_height = (Real)height * (Real)0.5 * shift_zoom_2d.zoom;
+
+  Real left   = shift_zoom_2d.x_shift - half_width;
+  Real right  = shift_zoom_2d.x_shift + half_width;
+  Real bottom = shift_zoom_2d.y_shift - half_height;
+  Real top    = shift_zoom_2d.y_shift + half_height;
+
+  glViewport( 0, 0, width, height );
+
   glMatrixMode( GL_PROJECTION );
   glLoadIdentity();
-/*
-  int w2 = screen_width  / 2;
-  int h2 = screen_height / 2;
-  gluOrtho2D( -w2, w2, -h2, h2 );
-*/
-  GLdouble half_w = screen_width  * 0.5 * shift_zoom_2d.zoom;
-  GLdouble half_h = screen_height * 0.5 * shift_zoom_2d.zoom;
 
-  gluOrtho2D(
-    shift_zoom_2d.x_shift - half_w,
-    shift_zoom_2d.x_shift + half_w,
-    shift_zoom_2d.y_shift - half_h,
-    shift_zoom_2d.y_shift + half_h
+  glOrtho(
+    left,
+    right,
+    bottom,
+    top,
+    (Real)-1.0,
+    (Real) 1.0
   );
 
   glMatrixMode( GL_MODELVIEW );
   glLoadIdentity();
 }
-
 void Camera::setOrthoTopLeft()
 {
   glViewport( 0, 0, screen_width, screen_height );
@@ -188,14 +200,48 @@ void Camera::setOrthoTopLeft()
 }
 
 // ----------------------------------------------------------------------- Text ortho projection
-void Camera::applyTextOrtho()
+void Camera::applyTextOrtho( bool apply_shift_zoom )
 {
+  int width  = screen_width;
+  int height = screen_height;
+  applyMin( width , 1 );
+  applyMin( height, 1 );
+
+  Real zoom    = REAL_ONE;
+  Real x_shift = REAL_ZERO;
+  Real y_shift = REAL_ZERO;
+
+  if ( apply_shift_zoom )
+  {
+    zoom = shift_zoom_2d.zoom;
+
+    x_shift = shift_zoom_2d.x_shift;
+    y_shift = shift_zoom_2d.y_shift;
+  }
+
+  // In this mode:
+  //   (x_shift, y_shift) is the top-left visible world point;
+  //   X points right;
+  //   Y points down.
+  Real left   = x_shift;
+  Real right  = x_shift + width  * zoom;
+  Real top    = y_shift;
+  Real bottom = y_shift + height * zoom;
+
+  glViewport( 0, 0, width, height );
+
   glMatrixMode( GL_PROJECTION );
   glLoadIdentity();
-  gluOrtho2D( 0, screen_width, 0, screen_height );
 
-  glScalef( 1, -1, 1 );                        // flip the Y axis: down - positive
-  glTranslatef( 0, (float)-screen_height, 0 ); // (0,0) — in the upper left corner
+  // Swapped bottom/top make the Y axis point down.
+  glOrtho(
+    left,
+    right,
+    bottom,
+    top,
+    (Real)-1.0,
+    (Real) 1.0
+  );
 
   glMatrixMode( GL_MODELVIEW );
   glLoadIdentity();
@@ -205,18 +251,21 @@ void Camera::pushTextOrtho()
 {
   glMatrixMode( GL_PROJECTION );
   glPushMatrix();
+
   glMatrixMode( GL_MODELVIEW );
   glPushMatrix();
 
-  applyTextOrtho();
+  applyTextOrtho( false );
 }
 
 void Camera::popTextOrtho()
 {
   glMatrixMode( GL_MODELVIEW );
   glPopMatrix();
+
   glMatrixMode( GL_PROJECTION );
   glPopMatrix();
+
   glMatrixMode( GL_MODELVIEW );
 }
 
@@ -226,7 +275,10 @@ void Camera::rotateHorizontal( Real angle, bool left_mouse_button_pressed )
   if ( isMode2D() )
   {
     if ( left_mouse_button_pressed )
+    {
       shift_zoom_2d.x_shift += angle * shift_zoom_2d.zoom * (Real)1000.0;
+      updateScreen();
+    }
 
     return;
   }
@@ -244,7 +296,10 @@ void Camera::rotateVertical( Real angle, bool left_mouse_button_pressed )
   if ( isMode2D() )
   {
     if ( left_mouse_button_pressed )
+    {
       shift_zoom_2d.y_shift += angle * shift_zoom_2d.zoom * (Real)1000.0;
+      updateScreen();
+    }
 
     return;
   }
@@ -265,6 +320,7 @@ void Camera::zoom( Real delta )
     else                      shift_zoom_2d.zoom /= zoom_2d_speed_coeff;
 
     toRange( shift_zoom_2d.zoom, MIN_ZOOM_2D, MAX_ZOOM_2D );
+    updateScreen();
     return;
   }
 

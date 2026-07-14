@@ -30,7 +30,15 @@ void setScale( Real x_scale, Real y_scale, Real z_scale );
 
 
 // ------------------------------------------------------------------------------------ ScopedNoLighting
-// RAII: Temporarily turns off the lighting (if it was on) and returns it to what it was.
+// RAII: temporarily switches to screen coordinates:
+//   (0, 0) is at the top-left,
+//   X points right,
+//   Y points down.
+//
+// Lighting and depth testing are temporarily disabled.
+// Depth-buffer writing is disabled as well.
+//
+// Nested guards are safe: only the outermost one changes OpenGL state.
 class ScopedNoLighting
 {
 public:
@@ -41,7 +49,15 @@ public:
   ScopedNoLighting & operator=( ScopedNoLighting const & ) = delete;
 
 private:
-  bool was_enabled;
+  bool owns_state;
+  bool matrices_pushed;
+
+  bool lighting_was_enabled;
+  bool depth_test_was_enabled;
+  bool depth_write_was_enabled;
+
+  int previous_matrix_mode;
+  int previous_viewport[4];
 };
 
 

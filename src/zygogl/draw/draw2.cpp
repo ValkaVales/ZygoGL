@@ -10,8 +10,10 @@ namespace gl {
 
 namespace
 {
-  inline Real sx( Real v ) { return v * camera().worldScale().x; }
-  inline Real sy( Real v ) { return v * camera().worldScale().y; }
+  //inline Real sx( Real v ) { return v * camera().worldScale().x; }
+  //inline Real sy( Real v ) { return v * camera().worldScale().y; }
+  inline Real sx( Real v ) { return v; }
+  inline Real sy( Real v ) { return v; }
 }
 
 

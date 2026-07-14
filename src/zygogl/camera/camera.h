@@ -109,13 +109,13 @@ public:
 
   // Text ortho-projection (for overlays: text, diagrams).
   // Externally, use the ScopedTextOrtho class (see draw/text.h), it guarantees push/pop pairing.
-  bool isTextOrthoPermanent() const { return mode == Mode::D2_NORMAL; }
+  //bool isTextOrthoPermanent() const { return mode == Mode::D2_NORMAL; }
 
   void pushTextOrtho(); // save matrices and enable text ortho projection.
   void popTextOrtho();  // return to the way it was (strictly paired with pushTextOrtho).
 
 private:
-  void applyTextOrtho(); // Enable text ortho projection WITHOUT saving matrices
+  void applyTextOrtho( bool apply_shift_zoom ); // Enable text ortho projection WITHOUT saving matrices
   void updateScreen();
 
   bool isMode2D() const;
