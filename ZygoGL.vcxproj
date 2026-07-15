@@ -156,6 +156,7 @@
     <ClInclude Include="src\zygogl\core\glut_include.h" />
     <ClInclude Include="src\zygogl\core\state.h" />
     <ClInclude Include="src\zygogl\core\window.h" />
+    <ClInclude Include="src\zygogl\debug\phys_drawer.h" />
     <ClInclude Include="src\zygogl\debug\sim_keys.h" />
     <ClInclude Include="src\zygogl\debug\time_diagram.h" />
     <ClInclude Include="src\zygogl\draw\draw3.h" />
@@ -175,6 +176,7 @@
     <ClCompile Include="src\zygogl\core\check.cpp" />
     <ClCompile Include="src\zygogl\core\state.cpp" />
     <ClCompile Include="src\zygogl\core\window.cpp" />
+    <ClCompile Include="src\zygogl\debug\phys_drawer.cpp" />
     <ClCompile Include="src\zygogl\debug\sim_keys.cpp" />
     <ClCompile Include="src\zygogl\debug\time_diagram.cpp" />
     <ClCompile Include="src\zygogl\draw\draw3.cpp" />
