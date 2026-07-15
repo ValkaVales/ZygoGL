@@ -132,7 +132,7 @@ void TimeDiagram::drawCurve( uint curve_idx ) const
 
 void TimeDiagram::draw() const
 {
-  ScopedTextOrtho text_ortho;
+  ScopedScreenOrtho screen; // the diagram is a screen-fixed overlay in any camera mode
 
   Vector2 ww( params.size.x, REAL_ZERO );
 

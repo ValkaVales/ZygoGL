@@ -20,10 +20,10 @@ class IMouseHandler
 public:
   virtual ~IMouseHandler() {}
 
-  virtual void onDown ( int x, int y, MouseButton button ) = 0;
-  virtual void onUp   ( int x, int y, MouseButton button ) = 0;
-  virtual void onMove ( int x, int y ) = 0; // , bool left_button_pressed
-  virtual void onWheel( int x, int y, int direction ) = 0;
+  virtual void onDown ( int /*x*/, int /*y*/, MouseButton /*button*/ ) {}
+  virtual void onUp   ( int /*x*/, int /*y*/, MouseButton /*button*/ ) {}
+  virtual void onMove ( int /*x*/, int /*y*/ ) {}
+  virtual void onWheel( int /*x*/, int /*y*/, int /*direction*/ ) {}
 };
 
 } // namespace gl

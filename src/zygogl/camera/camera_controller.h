@@ -1,11 +1,19 @@
 ﻿#pragma once
 
-// Standard mouse camera control:
+// Standard mouse camera control.
+//
+// D3 mode:
 //    LMB drag          - orbit around the view point
 //    MMB (wheel) drag  - pan
 //    Ctrl + any drag   - pan (legacy binding, kept)
 //    RMB drag (vert.)  - dolly: drag down - zoom out, drag up - zoom in
-//    wheel             - zoom (x10 faster with Ctrl)
+//    wheel             - zoom toward the cursor (x10 faster with Ctrl)
+//
+// D2_CENTERED mode:
+//    LMB / MMB drag    - pan (the content follows the cursor)
+//    wheel             - zoom toward the cursor
+//
+// D2_HUD mode: does nothing (the HUD never pans or zooms).
 
 #include <zygo/core/types.h>
 #include <zygogl/input/i_mouse_handler.h>
@@ -38,14 +46,13 @@ public:
   CameraController& operator=( CameraController const& ) = delete;
 
   Real rotate_speed = (Real)0.001;
-  Real zoom_speed   = (Real)2.0;             // wheel: view-distance units per notch
-  Real pan_speed    = (Real)(1.0 / 1200.0);  // scaled by viewDistance()
+  Real zoom_speed   = (Real)2.0;             // wheel, D3: view-distance units per notch (D2_CENTERED uses only the sign)
+  Real pan_speed    = (Real)(1.0 / 1200.0);  // D3: scaled by viewDistance()
   Real dolly_speed  = (Real)0.01;            // RMB drag: fraction of viewDistance() per pixel; 0 disables
 
   // IMouseHandler:
   void onDown ( int x, int y, MouseButton button ) override;
-  void onUp   ( int x, int y, MouseButton button ) override;
-  void onMove ( int x, int y ) override; // , bool left_button_pressed
+  void onMove ( int x, int y ) override;
   void onWheel( int x, int y, int direction ) override;
 
 private:

@@ -1,8 +1,11 @@
 ﻿#pragma once
 
 // 2D primitives.
-// Coordinates are multiplied by the world scale
-// (camera().worldScale()) explicitly, once, within each function.
+// In 2D camera modes we draw in the current projection:
+//   D2_HUD      - screen pixels, (0,0) top-left, Y down;
+//   D2_CENTERED - world coordinates, (0,0) at the view center, Y up (pan/zoom with the camera).
+// In D3 mode we switch to the screen ortho by themselves and work as a HUD.
+// The world scale (setScale) does not affect them.
 
 #include <zygo/math/vector/vec2.h>
 #include <vector>
@@ -21,7 +24,7 @@ void drawLine2( Vector2 const & p1, Vector2 const & p2, uint color );
 
 
 // A polyline using pairs of calls: start is the first point, continue is each subsequent point.
-// Lighting isn't affected here (RAII can't be pulled through calls) — if necessary, wrap it in ScopedNoLighting yourself.
+// Lighting and projection aren't affected here (RAII can't be pulled through calls).
 void startDrawingLines2   ( Real x, Real y, uint color );
 void continueDrawingLines2( Real x, Real y );
 void finishDrawingLines2();

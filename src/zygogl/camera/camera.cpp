@@ -16,7 +16,8 @@ namespace
   const Real DEFAULT_MIN_VIEW_DISTANCE = (Real)30.0;
   const Real DEFAULT_MAX_VIEW_DISTANCE = (Real)3000.0;
 
-  const Real DEFAULT_ZOOM_2D_SPEED_COEFF  = (Real)1.1;
+  // D2_CENTERED zoom: factor per wheel notch and the allowed range (world units per pixel).
+  const Real ZOOM_2D_STEP = (Real)1.1;
 
   const Real MIN_ZOOM_2D = (Real)0.001;
   const Real MAX_ZOOM_2D = (Real)1000.0;
@@ -24,17 +25,9 @@ namespace
   const int  DEFAULT_WINDOW_W = 1910;
   const int  DEFAULT_WINDOW_H = 1010;
 
-  // Vertical rotation is stopped this close to the poles (world +Z/-Z) so/ the view can never flip over the top.
+  // Vertical rotation is stopped this close to the poles (world +Z/-Z) so the view can never flip over the top.
   // sin(89 deg); raise toward 1.0 to allow steeper looks, lower for a wider dead zone.
   const Real MAX_PITCH_SIN = (Real)0.99984769515639127;
-}
-
-
-Camera::ShiftZoom2D::ShiftZoom2D()
-  : x_shift ( REAL_ZERO )
-  , y_shift ( REAL_ZERO )
-  , zoom    ( REAL_ONE )
-{
 }
 
 
@@ -56,7 +49,8 @@ Camera::Camera()
   , min_view_distance ( DEFAULT_MIN_VIEW_DISTANCE )
   , max_view_distance ( DEFAULT_MAX_VIEW_DISTANCE )
 
-  , zoom_2d_speed_coeff ( DEFAULT_ZOOM_2D_SPEED_COEFF )
+  , view_2d_center ( REAL_ZERO, REAL_ZERO )
+  , view_2d_zoom   ( REAL_ONE )
 {
   resetPosition();
 }
@@ -93,6 +87,33 @@ void Camera::setWorldScale( Real x_scale, Real y_scale, Real z_scale )
   world_scale = Vector3( x_scale, y_scale, z_scale );
 }
 
+void Camera::set2DView( Vector2 const & center, Real zoom )
+{
+  view_2d_center = center;
+  view_2d_zoom   = zoom;
+  toRange( view_2d_zoom, MIN_ZOOM_2D, MAX_ZOOM_2D );
+
+  if ( mode == Mode::D2_CENTERED )
+    updateScreen();
+}
+
+Vector2 Camera::screenToWorld2D( int x, int y ) const
+{
+  ZgAssert( isMode2D() );
+
+  if ( mode == Mode::D2_HUD )
+    return Vector2( (Real)x, (Real)y ); // world == screen
+
+  // D2_CENTERED: (0,0) at the screen center, Y up.
+  Real half_width  = (Real)screen_width  * REAL_HALF;
+  Real half_height = (Real)screen_height * REAL_HALF;
+
+  return Vector2(
+    view_2d_center.x + ( (Real)x - half_width  ) * view_2d_zoom,
+    view_2d_center.y + ( half_height - (Real)y ) * view_2d_zoom
+  );
+}
+
 void Camera::resetPosition()
 {
   initial_view.normalize();
@@ -101,6 +122,9 @@ void Camera::resetPosition()
   pos   = initial_pos;
   view  = initial_view;
   up    = initial_up;
+
+  view_2d_center = Vector2( REAL_ZERO, REAL_ZERO );
+  view_2d_zoom   = REAL_ONE;
 }
 
 void Camera::reshape( int width, int height )
@@ -118,15 +142,15 @@ void Camera::updateScreen()
 {
   switch ( mode )
   {
-  case Mode::D2_NORMAL  :  applyTextOrtho   ( true ); break;
-  case Mode::D2_CENTERED:  setOrthoCentered ();       break;
-  case Mode::D3         :  setPerspective   ();       break;
+  case Mode::D2_HUD     :  applyScreenOrtho ();  break;
+  case Mode::D2_CENTERED:  setOrthoCentered ();  break;
+  case Mode::D3         :  setPerspective   ();  break;
   }
 }
 
 bool Camera::isMode2D() const
 {
-  return mode == Mode::D2_NORMAL || mode == Mode::D2_CENTERED;
+  return mode == Mode::D2_HUD || mode == Mode::D2_CENTERED;
 }
 
 void Camera::setPerspective()
@@ -154,13 +178,17 @@ void Camera::setOrthoCentered()
   applyMin( width , 1 );
   applyMin( height, 1 );
 
-  Real half_width  = (Real)width  * (Real)0.5 * shift_zoom_2d.zoom;
-  Real half_height = (Real)height * (Real)0.5 * shift_zoom_2d.zoom;
+  // In this mode:
+  //   view_2d_center is the world point at the screen center;
+  //   X points right;
+  //   Y points up.
+  Real half_width  = (Real)width  * REAL_HALF * view_2d_zoom;
+  Real half_height = (Real)height * REAL_HALF * view_2d_zoom;
 
-  Real left   = shift_zoom_2d.x_shift - half_width;
-  Real right  = shift_zoom_2d.x_shift + half_width;
-  Real bottom = shift_zoom_2d.y_shift - half_height;
-  Real top    = shift_zoom_2d.y_shift + half_height;
+  Real left   = view_2d_center.x - half_width;
+  Real right  = view_2d_center.x + half_width;
+  Real bottom = view_2d_center.y - half_height;
+  Real top    = view_2d_center.y + half_height;
 
   glViewport( 0, 0, width, height );
 
@@ -179,52 +207,20 @@ void Camera::setOrthoCentered()
   glMatrixMode( GL_MODELVIEW );
   glLoadIdentity();
 }
-void Camera::setOrthoTopLeft()
-{
-  glViewport( 0, 0, screen_width, screen_height );
 
-  GLdouble left   = shift_zoom_2d.x_shift;
-  GLdouble top    = shift_zoom_2d.y_shift;
-  GLdouble right  = left + screen_width  * shift_zoom_2d.zoom;
-  GLdouble bottom = top  + screen_height * shift_zoom_2d.zoom;
-
-  glMatrixMode( GL_PROJECTION );
-  glLoadIdentity();
-  gluOrtho2D( left, right, bottom, top );
-
-  glMatrixMode( GL_MODELVIEW );
-  glLoadIdentity();
-}
-
-// ----------------------------------------------------------------------- Text ortho projection
-void Camera::applyTextOrtho( bool apply_shift_zoom )
+// ----------------------------------------------------------------------- Screen ortho projection
+void Camera::applyScreenOrtho()
 {
   int width  = screen_width;
   int height = screen_height;
   applyMin( width , 1 );
   applyMin( height, 1 );
 
-  Real zoom    = REAL_ONE;
-  Real x_shift = REAL_ZERO;
-  Real y_shift = REAL_ZERO;
-
-  if ( apply_shift_zoom )
-  {
-    zoom = shift_zoom_2d.zoom;
-
-    x_shift = shift_zoom_2d.x_shift;
-    y_shift = shift_zoom_2d.y_shift;
-  }
-
-  // In this mode:
-  //   (x_shift, y_shift) is the top-left visible world point;
+  // In this projection:
+  //   (0, 0) is the top-left pixel;
   //   X points right;
-  //   Y points down.
-  Real left   = x_shift;
-  Real right  = x_shift + width  * zoom;
-  Real top    = y_shift;
-  Real bottom = y_shift + height * zoom;
-
+  //   Y points down;
+  //   units are pixels.
   glViewport( 0, 0, width, height );
 
   glMatrixMode( GL_PROJECTION );
@@ -232,10 +228,10 @@ void Camera::applyTextOrtho( bool apply_shift_zoom )
 
   // Swapped bottom/top make the Y axis point down.
   glOrtho(
-    left,
-    right,
-    bottom,
-    top,
+    (Real)0.0,
+    (Real)width,
+    (Real)height,
+    (Real)0.0,
     (Real)-1.0,
     (Real) 1.0
   );
@@ -244,7 +240,7 @@ void Camera::applyTextOrtho( bool apply_shift_zoom )
   glLoadIdentity();
 }
 
-void Camera::pushTextOrtho()
+void Camera::pushScreenOrtho()
 {
   glMatrixMode( GL_PROJECTION );
   glPushMatrix();
@@ -252,10 +248,10 @@ void Camera::pushTextOrtho()
   glMatrixMode( GL_MODELVIEW );
   glPushMatrix();
 
-  applyTextOrtho( false );
+  applyScreenOrtho();
 }
 
-void Camera::popTextOrtho()
+void Camera::popScreenOrtho()
 {
   glMatrixMode( GL_MODELVIEW );
   glPopMatrix();
@@ -267,18 +263,10 @@ void Camera::popTextOrtho()
 }
 
 // ----------------------------------------------------------------------- Control
-void Camera::rotateHorizontal( Real angle, bool left_mouse_button_pressed )
+void Camera::rotateHorizontal( Real angle )
 {
   if ( isMode2D() )
-  {
-    if ( left_mouse_button_pressed )
-    {
-      shift_zoom_2d.x_shift += angle * shift_zoom_2d.zoom * (Real)1000.0;
-      updateScreen();
-    }
-
     return;
-  }
 
   Vector3 to = viewPoint();
 
@@ -288,18 +276,10 @@ void Camera::rotateHorizontal( Real angle, bool left_mouse_button_pressed )
   restorePos( to );
 }
 
-void Camera::rotateVertical( Real angle, bool left_mouse_button_pressed )
+void Camera::rotateVertical( Real angle )
 {
   if ( isMode2D() )
-  {
-    if ( left_mouse_button_pressed )
-    {
-      shift_zoom_2d.y_shift += angle * shift_zoom_2d.zoom * (Real)1000.0;
-      updateScreen();
-    }
-
     return;
-  }
 
   Vector3 to = viewPoint();
 
@@ -327,15 +307,27 @@ void Camera::rotateVertical( Real angle, bool left_mouse_button_pressed )
   restorePos( to );
 }
 
+void Camera::pan2D( int dx, int dy )
+{
+  if ( mode != Mode::D2_CENTERED )
+    return;
+
+  // The content follows the cursor: the view window moves the opposite way.
+  // World Y points up, screen Y points down - hence the different signs.
+  view_2d_center.x -= (Real)dx * view_2d_zoom;
+  view_2d_center.y += (Real)dy * view_2d_zoom;
+
+  updateScreen();
+}
+
 void Camera::zoom( Real delta )
 {
-  if ( isMode2D() )
-  {
-    if ( delta > REAL_ZERO )  shift_zoom_2d.zoom *= zoom_2d_speed_coeff;
-    else                      shift_zoom_2d.zoom /= zoom_2d_speed_coeff;
+  if ( mode == Mode::D2_HUD )
+    return;
 
-    toRange( shift_zoom_2d.zoom, MIN_ZOOM_2D, MAX_ZOOM_2D );
-    updateScreen();
+  if ( mode == Mode::D2_CENTERED )
+  {
+    zoomToCursor( screen_width / 2, screen_height / 2, delta ); // zoom about the screen center
     return;
   }
 
@@ -349,9 +341,30 @@ void Camera::zoom( Real delta )
 
 void Camera::zoomToCursor( int x, int y, Real delta )
 {
-  if ( isMode2D() )
+  if ( mode == Mode::D2_HUD )
+    return;
+
+  if ( mode == Mode::D2_CENTERED )
   {
-    zoom( delta );   // 2D keeps the existing shift/zoom behavior
+    Real old_zoom = view_2d_zoom;
+
+    Real new_zoom = old_zoom * ( delta > REAL_ZERO ? ZOOM_2D_STEP : REAL_ONE / ZOOM_2D_STEP );
+    toRange( new_zoom, MIN_ZOOM_2D, MAX_ZOOM_2D );
+
+    if ( eq( new_zoom, old_zoom ) ) // fully clamped, nothing to do
+      return;
+
+    // Keep the world point under the cursor fixed on screen:
+    // world = center + offset_px * zoom, so center moves by offset_px * (old_zoom - new_zoom).
+    Real half_width  = (Real)screen_width  * REAL_HALF;
+    Real half_height = (Real)screen_height * REAL_HALF;
+
+    view_2d_center.x += ( (Real)x - half_width  ) * ( old_zoom - new_zoom );
+    view_2d_center.y += ( half_height - (Real)y ) * ( old_zoom - new_zoom );
+
+    view_2d_zoom = new_zoom;
+
+    updateScreen();
     return;
   }
 

@@ -10,8 +10,7 @@ namespace gl {
 namespace
 {
   bool g_light_enabled    = false;
-  //int  g_no_lighting_depth  = 0;
-  int  g_text_ortho_depth = 0;
+  int  g_screen_ortho_depth  = 0;
 }
 
 
@@ -36,8 +35,9 @@ void enableLighting()
 
   glShadeModel( GL_SMOOTH );
 
-  GLfloat ambient[]        = { 0.1f, 0.1f, 0.1f };
-  GLfloat diffuse[]        = { 1.0f, 1.0f, 1.0f };
+  // glLightfv reads 4 components (RGBA) - the alpha must be present.
+  GLfloat ambient[]        = { 0.1f, 0.1f, 0.1f, 1.0f };
+  GLfloat diffuse[]        = { 1.0f, 1.0f, 1.0f, 1.0f };
   GLfloat light_position[] = { 1.0f, 0.0f, 1.0f, 0.0f };
 
   glLightfv( GL_LIGHT0, GL_POSITION, light_position );
@@ -69,31 +69,10 @@ void setScale( Real x_scale, Real y_scale, Real z_scale )
 
 // ------------------------------------------------------------------------------------ ScopedNoLighting
 ScopedNoLighting::ScopedNoLighting()
-  : owns_state             ( g_text_ortho_depth == 0 )
-  , matrices_pushed        ( false )
-  , lighting_was_enabled   ( false )
+  : lighting_was_enabled   ( false )
   , depth_test_was_enabled ( false )
   , depth_write_was_enabled( false )
-  , previous_matrix_mode   ( GL_MODELVIEW )
-  , previous_viewport      { 0, 0, 0, 0 }
 {
-  ZgAssert( g_text_ortho_depth >= 0 );
-  ++g_text_ortho_depth;
-
-  // Nested guards do not touch OpenGL state.
-  if ( !owns_state )
-    return;
-
-  GLint matrix_mode = GL_MODELVIEW;
-  glGetIntegerv( GL_MATRIX_MODE, &matrix_mode );
-  previous_matrix_mode = (int)matrix_mode;
-
-  GLint viewport[4] = {};
-  glGetIntegerv( GL_VIEWPORT, viewport );
-
-  for ( int i = 0; i < 4; ++i )
-    previous_viewport[i] = (int)viewport[i];
-
   lighting_was_enabled =
     glIsEnabled( GL_LIGHTING ) == GL_TRUE;
 
@@ -106,9 +85,6 @@ ScopedNoLighting::ScopedNoLighting()
   depth_write_was_enabled =
     depth_write == GL_TRUE;
 
-  camera().pushTextOrtho();
-  matrices_pushed = true;
-
   glDisable( GL_LIGHTING );
   glDisable( GL_DEPTH_TEST );
   glDepthMask( GL_FALSE );
@@ -116,23 +92,6 @@ ScopedNoLighting::ScopedNoLighting()
 
 ScopedNoLighting::~ScopedNoLighting()
 {
-  ZgAssert( g_text_ortho_depth > 0 );
-
-  --g_text_ortho_depth;
-
-  if ( !owns_state )
-    return;
-
-  if ( matrices_pushed )
-    camera().popTextOrtho();
-
-  glViewport(
-    previous_viewport[0],
-    previous_viewport[1],
-    previous_viewport[2],
-    previous_viewport[3]
-  );
-
   glDepthMask(
     depth_write_was_enabled
     ? GL_TRUE
@@ -148,6 +107,65 @@ ScopedNoLighting::~ScopedNoLighting()
     glEnable( GL_LIGHTING );
   else
     glDisable( GL_LIGHTING );
+}
+
+
+// ------------------------------------------------------------------------------------ ScopedScreenOrtho
+ScopedScreenOrtho::ScopedScreenOrtho( bool only_in_3d )
+  : entered              ( false )
+  , pushed               ( false )
+  , previous_matrix_mode ( GL_MODELVIEW )
+  , previous_viewport    { 0, 0, 0, 0 }
+{
+  ZgAssert( g_screen_ortho_depth >= 0 );
+
+  // In 2D modes, primitives draw in the current projection (the world of that mode).
+  if ( only_in_3d && camera().getMode() != Camera::Mode::D3 )
+    return;
+
+  entered = true;
+
+  // Only the outermost guard switches the projection.
+  if ( g_screen_ortho_depth++ > 0 )
+    return;
+
+  // In D2_HUD, the permanent projection is already the screen one.
+  if ( camera().getMode() == Camera::Mode::D2_HUD )
+    return;
+
+  GLint matrix_mode = GL_MODELVIEW;
+  glGetIntegerv( GL_MATRIX_MODE, &matrix_mode );
+  previous_matrix_mode = (int)matrix_mode;
+
+  GLint viewport[4] = {};
+  glGetIntegerv( GL_VIEWPORT, viewport );
+
+  for ( int i = 0; i < 4; ++i )
+    previous_viewport[i] = (int)viewport[i];
+
+  camera().pushScreenOrtho();
+  pushed = true;
+}
+
+ScopedScreenOrtho::~ScopedScreenOrtho()
+{
+  if ( !entered )
+    return;
+
+  ZgAssert( g_screen_ortho_depth > 0 );
+  --g_screen_ortho_depth;
+
+  if ( !pushed )
+    return;
+
+  camera().popScreenOrtho();
+
+  glViewport(
+    previous_viewport[0],
+    previous_viewport[1],
+    previous_viewport[2],
+    previous_viewport[3]
+  );
 
   glMatrixMode( previous_matrix_mode );
 }

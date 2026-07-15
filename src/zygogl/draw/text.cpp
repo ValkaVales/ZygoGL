@@ -1,5 +1,4 @@
 ﻿#include <zygogl/draw/text.h>
-#include <zygogl/core/window.h>
 #include <zygogl/core/glut_include.h>
 
 
@@ -8,7 +7,8 @@ namespace gl {
 
 namespace
 {
-  int g_text_ortho_depth = 0;
+  // print2: in 2D modes text is drawn in the current projection (see ScopedScreenOrtho).
+  const bool ONLY_IN_3D = true;
 
   void * bitmapFontPtr( Font font )
   {
@@ -34,27 +34,6 @@ namespace
   }
 }
 
-// ------------------------------------------------------------------------------------ ScopedTextOrtho
-ScopedTextOrtho::ScopedTextOrtho()
-  : pushed( false )
-{
-  if ( g_text_ortho_depth == 0 ) // && !camera().isTextOrthoPermanent() )
-  {
-    camera().pushTextOrtho();
-    pushed = true;
-  }
-
-  ++g_text_ortho_depth;
-}
-
-ScopedTextOrtho::~ScopedTextOrtho()
-{
-  --g_text_ortho_depth;
-
-  if ( pushed )
-    camera().popTextOrtho();
-}
-
 
 // ------------------------------------------------------------------------------------ 'print' text methods
 void print2( Real x, Real y, char const * text, Font font, Align align )
@@ -62,7 +41,7 @@ void print2( Real x, Real y, char const * text, Font font, Align align )
   if ( !text )
     return;
 
-  ScopedTextOrtho text_mode;
+  ScopedScreenOrtho screen( ONLY_IN_3D );
 
   if ( align == Align::Right )
     x -= textWidth( text, font );
@@ -101,7 +80,7 @@ void printStroke( Vector3 const & pos, char const * text, Real scale )
   if ( !text )
     return;
 
-  ScopedNoLighting no_lighting;
+  ScopedNoLighting no_lighting; // lighting/depth only: stroke text lives in the 3D world
 
   glPushMatrix();
 

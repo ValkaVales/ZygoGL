@@ -35,15 +35,25 @@ namespace
       case 'r':
       case 'R':
         camera().resetPosition();
+        camera().updateScreen();    // re-applies the projection: D2_CENTERED view is part of the reset
         camera().updateCameraPos();
         postRedisplay();
+        break;
+
+      case '1':
+      case '!':
+        if ( ch == '!' || shiftPressed() )
+        {
+          camera().setMode( Camera::Mode::D2_HUD );
+          postRedisplay();
+        }
         break;
 
       case '2':
       case '@':
         if ( ch == '@' || shiftPressed() )
         {
-          camera().setMode( Camera::Mode::D2_NORMAL );
+          camera().setMode( Camera::Mode::D2_CENTERED );
           postRedisplay();
         }
         break;
@@ -72,6 +82,12 @@ void installStandardSimKeys( SimClock* sim )
   addKeyProcessor( ' ', &g_standard_keys );
   addKeyProcessor( 's', &g_standard_keys );
   addKeyProcessor( 'S', &g_standard_keys );
+
+  addKeyProcessor( 'r', &g_standard_keys );
+  addKeyProcessor( 'R', &g_standard_keys );
+
+  addKeyProcessor( '1', &g_standard_keys );
+  addKeyProcessor( '!', &g_standard_keys );
 
   addKeyProcessor( '2', &g_standard_keys );
   addKeyProcessor( '@', &g_standard_keys );

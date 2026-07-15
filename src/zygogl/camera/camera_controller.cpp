@@ -29,10 +29,6 @@ void CameraController::onDown( int x, int y, MouseButton /*button*/ )
   last_y = y;
 }
 
-void CameraController::onUp( int x, int y, MouseButton button )
-{
-}
-
 void CameraController::onMove( int x, int y )
 {
   int dx = x - last_x;
@@ -41,6 +37,16 @@ void CameraController::onMove( int x, int y )
   last_x = x;
   last_y = y;
 
+  if ( camera->getMode() == Camera::Mode::D2_CENTERED )
+  {
+    // The 2D world: any drag is a pan (pan2D itself re-applies the projection).
+    if ( leftButtonPressed() || middleButtonPressed() )
+      camera->pan2D( dx, dy );
+
+    return;
+  }
+
+  // D3 (in D2_HUD every camera method is a no-op anyway).
   if ( middleButtonPressed() || ctrlActive() )
     pan( dx, dy );
   else
@@ -59,15 +65,18 @@ void CameraController::onWheel( int x, int y, int direction )
   if ( ctrlActive() )
     speed *= (Real)10.0;
 
-  // Zoom toward the point under the cursor (falls back to center zoom when there is no geometry there).
+  // Zoom toward the point under the cursor.
+  // D3 falls back to center zoom when there is no geometry there;
+  // D2_CENTERED is analytic;
+  // D2_HUD does nothing.
   camera->zoomToCursor( x, y, direction > 0 ? -speed : speed );
   camera->updateCameraPos();
 }
 
 void CameraController::orbit( int dx, int dy )
 {
-  camera->rotateHorizontal( -rotate_speed * dx, leftButtonPressed() );
-  camera->rotateVertical  (  rotate_speed * dy, leftButtonPressed() );
+  camera->rotateHorizontal( -rotate_speed * dx );
+  camera->rotateVertical  (  rotate_speed * dy );
 }
 
 void CameraController::pan( int dx, int dy )

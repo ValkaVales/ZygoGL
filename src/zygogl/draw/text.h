@@ -1,6 +1,7 @@
 ﻿#pragma once
 
-// Text (bitmap and stroke) and text ortho-projection.
+// Text (bitmap and stroke).
+// The screen-projection guard (ScopedScreenOrtho) lives in core/state.h.
 
 #include <zygo/math/vector/vec2.h>
 #include <zygo/math/vector/vec3.h>
@@ -29,34 +30,11 @@ enum class Align
 };
 
 
-// ------------------------------------------------------------------------------------ ScopedTextOrtho
-// RAII: switches the projection to pixel ortho "for text" and disables lighting;
-// in the destructor, it returns everything to the previous state.
-//
-//  {
-//    ScopedTextOrtho text_mode;
-//    print2( 10, 20, "fps: 60" );
-//  } // projection and lighting restored
-//
-// Nesting is safe (only the outer guard is actually pushed — the projection stack depth in GL is guaranteed to be only 2).
-// In D2_NORMAL mode, where this projection is already constant, it does nothing extra.
-class ScopedTextOrtho
-{
-public:
-  ScopedTextOrtho();
-  ~ScopedTextOrtho();
-
-  ScopedTextOrtho( ScopedTextOrtho const & ) = delete;
-  ScopedTextOrtho & operator=( ScopedTextOrtho const & ) = delete;
-
-private:
-  ScopedNoLighting no_lighting;
-  bool             pushed;
-};
-
-
 // ------------------------------------------------------------------------------------ 'print' text methods
-// Print in screen coordinates (text ortho is required - see ScopedTextOrtho).
+// Print 2D text.
+// In 2D modes it draws in the current projection (D2_HUD: screen pixels; D2_CENTERED: world coordinates - handy for labeling plots).
+// In D3 it switches to the screen ortho by itself and works as a HUD.
+// For text that must stay screen-fixed in ANY mode, wrap the call in ScopedScreenOrtho.
 // Color is the current one: set it with setColor() BEFORE calling it.
 void print2( Real x, Real y     , char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
 void print2( Vector2 const & pos, char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
