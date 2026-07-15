@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // Text (bitmap and stroke).
-// The screen-projection guard (ScopedScreenOrtho) lives in core/state.h.
+// The screen-projection guard (ScopedHUD) lives in core/state.h.
 
 #include <zygo/math/vector/vec2.h>
 #include <zygo/math/vector/vec3.h>
@@ -34,7 +34,7 @@ enum class Align
 // Print 2D text.
 // In 2D modes it draws in the current projection (D2_HUD: screen pixels; D2_CENTERED: world coordinates - handy for labeling plots).
 // In D3 it switches to the screen ortho by itself and works as a HUD.
-// For text that must stay screen-fixed in ANY mode, wrap the call in ScopedScreenOrtho.
+// For text that must stay screen-fixed in ANY mode, wrap the call in ScopedHUD.
 // Color is the current one: set it with setColor() BEFORE calling it.
 void printHUD( Real x, Real y     , char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
 void printHUD( Vector2 const & pos, char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );

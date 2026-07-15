@@ -158,8 +158,9 @@
     <ClInclude Include="src\zygogl\core\window.h" />
     <ClInclude Include="src\zygogl\debug\sim_keys.h" />
     <ClInclude Include="src\zygogl\debug\time_diagram.h" />
-    <ClInclude Include="src\zygogl\draw\draw2.h" />
     <ClInclude Include="src\zygogl\draw\draw3.h" />
+    <ClInclude Include="src\zygogl\draw\draw_hud.h" />
+    <ClInclude Include="src\zygogl\draw\draw_world2.h" />
     <ClInclude Include="src\zygogl\draw\mesh.h" />
     <ClInclude Include="src\zygogl\draw\terrain.h" />
     <ClInclude Include="src\zygogl\draw\text.h" />
@@ -176,8 +177,9 @@
     <ClCompile Include="src\zygogl\core\window.cpp" />
     <ClCompile Include="src\zygogl\debug\sim_keys.cpp" />
     <ClCompile Include="src\zygogl\debug\time_diagram.cpp" />
-    <ClCompile Include="src\zygogl\draw\draw2.cpp" />
     <ClCompile Include="src\zygogl\draw\draw3.cpp" />
+    <ClCompile Include="src\zygogl\draw\draw_hud.cpp" />
+    <ClCompile Include="src\zygogl\draw\draw_world2.cpp" />
     <ClCompile Include="src\zygogl\draw\mesh.cpp" />
     <ClCompile Include="src\zygogl\draw\terrain.cpp" />
     <ClCompile Include="src\zygogl\draw\text.cpp" />

@@ -7,7 +7,8 @@
 #include <zygogl/core/check.h>
 #include <zygogl/camera/camera.h>
 #include <zygogl/camera/camera_controller.h>
-#include <zygogl/draw/draw2.h>
+#include <zygogl/draw/draw_hud.h>
+#include <zygogl/draw/draw_world2.h>
 #include <zygogl/draw/draw3.h>
 #include <zygogl/draw/terrain.h>
 #include <zygogl/draw/text.h>

@@ -119,18 +119,14 @@ ScopedNoDepth::~ScopedNoDepth()
 }
 
 
-// ------------------------------------------------------------------------------------ ScopedScreenOrtho
-ScopedScreenOrtho::ScopedScreenOrtho( bool only_in_3d )
+// ------------------------------------------------------------------------------------ ScopedHUD
+ScopedHUD::ScopedHUD()
   : entered              ( false )
   , pushed               ( false )
   , previous_matrix_mode ( GL_MODELVIEW )
   , previous_viewport    { 0, 0, 0, 0 }
 {
   ZgAssert( g_screen_ortho_depth >= 0 );
-
-  // In 2D modes, primitives draw in the current projection (the world of that mode).
-  if ( only_in_3d && camera().getMode() != Camera::Mode::D3 )
-    return;
 
   entered = true;
 
@@ -156,7 +152,7 @@ ScopedScreenOrtho::ScopedScreenOrtho( bool only_in_3d )
   pushed = true;
 }
 
-ScopedScreenOrtho::~ScopedScreenOrtho()
+ScopedHUD::~ScopedHUD()
 {
   if ( !entered )
     return;

@@ -54,9 +54,6 @@
     <ClInclude Include="src\zygogl\debug\time_diagram.h">
       <Filter>zygogl\debug</Filter>
     </ClInclude>
-    <ClInclude Include="src\zygogl\draw\draw2.h">
-      <Filter>zygogl\draw</Filter>
-    </ClInclude>
     <ClInclude Include="src\zygogl\draw\draw3.h">
       <Filter>zygogl\draw</Filter>
     </ClInclude>
@@ -93,6 +90,12 @@
     <ClInclude Include="src\zygogl\core\color_consts.h">
       <Filter>zygogl\core</Filter>
     </ClInclude>
+    <ClInclude Include="src\zygogl\draw\draw_hud.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\zygogl\draw\draw_world2.h">
+      <Filter>zygogl\draw</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\zygogl\camera\camera.cpp">
@@ -116,9 +119,6 @@
     <ClCompile Include="src\zygogl\debug\time_diagram.cpp">
       <Filter>zygogl\debug</Filter>
     </ClCompile>
-    <ClCompile Include="src\zygogl\draw\draw2.cpp">
-      <Filter>zygogl\draw</Filter>
-    </ClCompile>
     <ClCompile Include="src\zygogl\draw\draw3.cpp">
       <Filter>zygogl\draw</Filter>
     </ClCompile>
@@ -137,5 +137,7 @@
     <ClCompile Include="src\zygogl\input\mouse.cpp">
       <Filter>zygogl\input</Filter>
     </ClCompile>
+    <ClCompile Include="src\zygogl\draw\draw_hud.cpp" />
+    <ClCompile Include="src\zygogl\draw\draw_world2.cpp" />
   </ItemGroup>
 </Project>

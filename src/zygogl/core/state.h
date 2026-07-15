@@ -67,7 +67,7 @@ private:
 };
 
 
-// ------------------------------------------------------------------------------------ ScopedScreenOrtho
+// ------------------------------------------------------------------------------------ ScopedHUD
 // RAII: temporarily switches to screen coordinates:
 //   (0, 0) is at the top-left,
 //   X points right,
@@ -77,7 +77,7 @@ private:
 // Lighting, depth testing and depth-buffer writing are disabled as well.
 //
 //  {
-//    ScopedScreenOrtho screen;
+//    ScopedHUD screen;
 //    print2( 10, 20, "fps: 60" );
 //  } // projection, lighting and depth restored
 //
@@ -91,14 +91,14 @@ private:
 // guard actually pushes the matrices (the GL projection stack depth is guaranteed
 // to be only 2). In D2_HUD mode, where this projection is already permanent,
 // nothing is pushed at all.
-class ScopedScreenOrtho
+class ScopedHUD
 {
 public:
-  explicit ScopedScreenOrtho( bool only_in_3d = false );
-  ~ScopedScreenOrtho();
+  ScopedHUD();
+  ~ScopedHUD();
 
-  ScopedScreenOrtho( ScopedScreenOrtho const & ) = delete;
-  ScopedScreenOrtho & operator=( ScopedScreenOrtho const & ) = delete;
+  ScopedHUD( ScopedHUD const & ) = delete;
+  ScopedHUD & operator=( ScopedHUD const & ) = delete;
 
 private:
   ScopedNoLighting no_lighting;

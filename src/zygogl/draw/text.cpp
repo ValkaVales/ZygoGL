@@ -8,9 +8,6 @@ namespace gl {
 
 namespace
 {
-  // print2: in 2D modes text is drawn in the current projection (see ScopedScreenOrtho).
-  //const bool ONLY_IN_3D = true;
-
   void * bitmapFontPtr( Font font )
   {
     switch ( font )
@@ -42,8 +39,7 @@ void printHUD( Real x, Real y, char const * text, Font font, Align align )
   if ( !text )
     return;
 
-  ScopedScreenOrtho screen;
-  //ScopedScreenOrtho screen( ONLY_IN_3D );
+  ScopedHUD screen;
 
   if ( align == Align::Right )
     x -= textWidth( text, font );

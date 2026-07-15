@@ -4,7 +4,7 @@
 #include <zygogl/debug/time_diagram.h>
 #include <zygogl/core/state.h>
 #include <zygogl/core/color_consts.h>
-#include <zygogl/draw/draw2.h>
+#include <zygogl/draw/draw_hud.h>
 #include <zygogl/draw/text.h>
 #include <zygogl/core/glut_include.h>
 #include <stdio.h>
@@ -116,14 +116,14 @@ void TimeDiagram::drawCurve( uint curve_idx ) const
     if ( p.x < params.pos.x )
     {
       p.x = params.pos.x;
-      drawLine2( p0, p, color );
+      drawLineHUD( p0, p, color );
       break;
     }
 
     if ( (int)p0.x != (int)p.x )
     {
       if ( i != (int)values.size() - 1 )
-        drawLine2( p0, p, color );
+        drawLineHUD( p0, p, color );
 
       p0 = p;
     }
@@ -132,12 +132,12 @@ void TimeDiagram::drawCurve( uint curve_idx ) const
 
 void TimeDiagram::draw() const
 {
-  ScopedScreenOrtho screen; // the diagram is a screen-fixed overlay in any camera mode
+  ScopedHUD screen; // the diagram is a screen-fixed overlay in any camera mode
 
   Vector2 ww( params.size.x, REAL_ZERO );
 
-  drawRect2( params.pos, params.pos + params.size, 0x3f3f3f );
-  drawLine2( params.pos, params.pos + ww,          0x7f7f7f );
+  drawRectHUD( params.pos, params.pos + params.size, 0x3f3f3f );
+  drawLineHUD( params.pos, params.pos + ww,          0x7f7f7f );
 
   std::vector<MinMax> minmax_vals = recalcOffsetAndScaleY();
 

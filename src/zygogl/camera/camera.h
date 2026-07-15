@@ -132,7 +132,7 @@ public:
 
   // Screen ortho projection: pixels, (0,0) at the top-left, Y down.
   // Permanent in D2_HUD mode; for temporary overlays (text, diagrams, HUD over other modes)
-  // use the ScopedScreenOrtho class (see core/state.h), it guarantees push/pop pairing.
+  // use the ScopedHUD class (see core/state.h), it guarantees push/pop pairing.
   void pushScreenOrtho(); // save matrices and switch on the screen ortho projection.
   void popScreenOrtho();  // restore (strictly paired with pushScreenOrtho).
 

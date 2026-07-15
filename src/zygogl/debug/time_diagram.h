@@ -19,7 +19,7 @@
 //    diagram.addValue_toCurValItem( v.y );
 //    diagram.addValue_toCurValItem( v.z );
 //
-//    // in the frame (automatically switches the projection via ScopedScreenOrtho):
+//    // in the frame (automatically switches the projection via ScopedHUD):
 //    diagram.draw();
 
 #include <zygo/core/types.h>
