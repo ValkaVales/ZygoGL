@@ -8,6 +8,7 @@
 // The world scale (setScale) does not affect them.
 
 #include <zygo/math/vector/vec2.h>
+#include <zygogl/core/state.h>
 #include <vector>
 
 
@@ -23,11 +24,38 @@ void drawLine2( Real x1, Real y1, Real x2, Real y2, uint color );
 void drawLine2( Vector2 const & p1, Vector2 const & p2, uint color );
 
 
-// A polyline using pairs of calls: start is the first point, continue is each subsequent point.
-// Lighting and projection aren't affected here (RAII can't be pulled through calls).
-void startDrawingLines2   ( Real x, Real y, uint color );
-void continueDrawingLines2( Real x, Real y );
-void finishDrawingLines2();
+// ------------------------------------------------------------------------------------ LineStrip2
+// RAII line-strip builder. It uses the same coordinate rules as the other 2D primitives:
+//   D2_HUD      - screen pixels;
+//   D2_CENTERED - 2D world coordinates;
+//   D3          - screen HUD coordinates.
+//
+// Construction starts GL_LINE_STRIP; destruction always calls glEnd().
+// Do not call OpenGL state-changing functions while a LineStrip2 object is alive.
+//
+//  {
+//    LineStrip2 line( x0, y0, COLOR_WHITE );
+//    line.add( x1, y1 );
+//    line.add( x2, y2 );
+//  }
+class LineStrip2
+{
+public:
+  explicit LineStrip2( uint color );
+  LineStrip2( Real x, Real y, uint color );
+  LineStrip2( Vector2 const & first_point, uint color );
+  ~LineStrip2();
+
+  LineStrip2( LineStrip2 const & ) = delete;
+  LineStrip2 & operator=( LineStrip2 const & ) = delete;
+
+  void add( Real x, Real y );
+  void add( Vector2 const & point );
+
+private:
+  ScopedScreenOrtho screen;
+};
+
 
 //
 void drawRect2( Real x1, Real y1  , Real x2, Real y2  , uint color );

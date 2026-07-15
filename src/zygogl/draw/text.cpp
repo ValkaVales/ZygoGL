@@ -1,5 +1,6 @@
 ﻿#include <zygogl/draw/text.h>
 #include <zygogl/core/glut_include.h>
+#include <zygogl/core/window.h>
 
 
 namespace zygo {
@@ -8,7 +9,7 @@ namespace gl {
 namespace
 {
   // print2: in 2D modes text is drawn in the current projection (see ScopedScreenOrtho).
-  const bool ONLY_IN_3D = true;
+  //const bool ONLY_IN_3D = true;
 
   void * bitmapFontPtr( Font font )
   {
@@ -36,12 +37,13 @@ namespace
 
 
 // ------------------------------------------------------------------------------------ 'print' text methods
-void print2( Real x, Real y, char const * text, Font font, Align align )
+void printHUD( Real x, Real y, char const * text, Font font, Align align )
 {
   if ( !text )
     return;
 
-  ScopedScreenOrtho screen( ONLY_IN_3D );
+  ScopedScreenOrtho screen;
+  //ScopedScreenOrtho screen( ONLY_IN_3D );
 
   if ( align == Align::Right )
     x -= textWidth( text, font );
@@ -50,10 +52,29 @@ void print2( Real x, Real y, char const * text, Font font, Align align )
   printChars( text, bitmapFontPtr( font ) );
 }
 
-void print2( Vector2 const & pos, char const * text, Font font, Align align )
+void printHUD( Vector2 const & pos, char const * text, Font font, Align align )
 {
-  print2( pos.x, pos.y, text, font, align );
+  printHUD( pos.x, pos.y, text, font, align );
 }
+
+
+void printWorld2( Real x, Real y, char const* text, Font font, Align align )
+{
+  if ( !text )
+    return;
+
+  if ( align == Align::Right )
+    x -= textWidth( text, font ) * camera().zoom2D();
+
+  glRasterPos2d( x, y );
+  printChars( text, bitmapFontPtr( font ) );
+}
+
+void printWorld2( Vector2 const& pos, char const* text, Font font, Align align )
+{
+  printWorld2( pos.x, pos.y, text, font, align );
+}
+
 
 void print3( Vector3 const & pos, char const * text, Font font )
 {
@@ -80,7 +101,7 @@ void printStroke( Vector3 const & pos, char const * text, Real scale )
   if ( !text )
     return;
 
-  ScopedNoLighting no_lighting; // lighting/depth only: stroke text lives in the 3D world
+  ScopedNoLighting no_lighting; // depth remains active: stroke text lives in the 3D world
 
   glPushMatrix();
 

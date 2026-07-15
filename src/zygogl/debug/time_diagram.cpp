@@ -144,7 +144,7 @@ void TimeDiagram::draw() const
   char buf[256];
 
   setColor( COLOR_WHITE );
-  print2( params.pos, params.name.c_str() );
+  printHUD( params.pos, params.name.c_str() );
 
   Real cur_y = FONT_H;
 
@@ -154,7 +154,7 @@ void TimeDiagram::draw() const
       curve_names[i].c_str(), scale_y[i], offset_y[i], minmax_vals[i].min, minmax_vals[i].max );
 
     setColor( makeColorLighter_simple( colorFromIdx( i ) ) );
-    print2( params.pos.x, params.pos.y + cur_y, buf );
+    printHUD( params.pos.x, params.pos.y + cur_y, buf );
 
     cur_y += FONT_H;
   }

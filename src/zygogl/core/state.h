@@ -29,10 +29,10 @@ void setScale( Real x_scale, Real y_scale, Real z_scale );
 
 
 // ------------------------------------------------------------------------------------ ScopedNoLighting
-// RAII: temporarily disables lighting, depth testing and depth-buffer writing.
-// Does NOT touch matrices, the projection or the viewport.
+// RAII: temporarily disables lighting.
+// Does NOT touch depth testing, depth-buffer writing, matrices or the viewport.
 //
-// Nested guards are safe: each one just saves and restores the previous state.
+// Nested guards are safe: each one saves and restores the previous state.
 class ScopedNoLighting
 {
 public:
@@ -44,6 +44,24 @@ public:
 
 private:
   bool lighting_was_enabled;
+};
+
+
+// ------------------------------------------------------------------------------------ ScopedNoDepth
+// RAII: temporarily disables depth testing and depth-buffer writing.
+// Does NOT touch lighting, matrices or the viewport.
+//
+// Nested guards are safe: each one saves and restores the previous state.
+class ScopedNoDepth
+{
+public:
+  ScopedNoDepth();
+  ~ScopedNoDepth();
+
+  ScopedNoDepth( ScopedNoDepth const & ) = delete;
+  ScopedNoDepth & operator=( ScopedNoDepth const & ) = delete;
+
+private:
   bool depth_test_was_enabled;
   bool depth_write_was_enabled;
 };
@@ -56,7 +74,7 @@ private:
 //   Y points down,
 //   units are pixels.
 //
-// Lighting and depth are disabled as well (see ScopedNoLighting).
+// Lighting, depth testing and depth-buffer writing are disabled as well.
 //
 //  {
 //    ScopedScreenOrtho screen;
@@ -84,6 +102,7 @@ public:
 
 private:
   ScopedNoLighting no_lighting;
+  ScopedNoDepth    no_depth;
 
   bool entered; // counted in the shared depth counter
   bool pushed;  // actually pushed the matrices (the outermost guard outside D2_HUD)

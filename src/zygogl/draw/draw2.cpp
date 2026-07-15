@@ -43,22 +43,38 @@ void drawLine2( Vector2 const & p1, Vector2 const & p2, uint color )
   drawLine2( p1.x, p1.y, p2.x, p2.y, color );
 }
 
-void startDrawingLines2( Real x, Real y, uint color )
+// ------------------------------------------------------------------------------------ LineStrip2
+LineStrip2::LineStrip2( uint color )
+  : screen( ONLY_IN_3D )
 {
   setColor( color );
-
   glBegin( GL_LINE_STRIP );
-  glVertex2d( x, y );
 }
 
-void continueDrawingLines2( Real x, Real y )
+LineStrip2::LineStrip2( Real x, Real y, uint color )
+  : LineStrip2( color )
 {
-  glVertex2d( x, y );
+  add( x, y );
 }
 
-void finishDrawingLines2()
+LineStrip2::LineStrip2( Vector2 const & first_point, uint color )
+  : LineStrip2( first_point.x, first_point.y, color )
+{
+}
+
+LineStrip2::~LineStrip2()
 {
   glEnd();
+}
+
+void LineStrip2::add( Real x, Real y )
+{
+  glVertex2d( x, y );
+}
+
+void LineStrip2::add( Vector2 const & point )
+{
+  add( point.x, point.y );
 }
 
 void drawRect2( Real x1, Real y1, Real x2, Real y2, uint color )
@@ -126,14 +142,9 @@ void drawPath2( Vector2 const * const * points, int points_count, uint color )
   if ( !points || points_count < 2 )
     return;
 
-  ScopedScreenOrtho screen( ONLY_IN_3D );
-
-  setColor( color );
-
-  glBegin( GL_LINE_STRIP );
-    for ( int i = 0; i < points_count; ++i )
-      glVertex2d( points[i]->x, points[i]->y );
-  glEnd();
+  LineStrip2 line( *points[0], color );
+  for ( int i = 1; i < points_count; ++i )
+    line.add( *points[i] );
 }
 
 void drawPath2( std::vector<Vector2> const & points, uint color )
@@ -141,14 +152,9 @@ void drawPath2( std::vector<Vector2> const & points, uint color )
   if ( points.size() < 2 )
     return;
 
-  ScopedScreenOrtho screen( ONLY_IN_3D );
-
-  setColor( color );
-
-  glBegin( GL_LINE_STRIP );
-    for ( size_t i = 0; i < points.size(); ++i )
-      glVertex2d( points[i].x, points[i].y );
-  glEnd();
+  LineStrip2 line( points[0], color );
+  for ( size_t i = 1; i < points.size(); ++i )
+    line.add( points[i] );
 }
 
 } // namespace gl

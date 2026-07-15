@@ -36,8 +36,11 @@ enum class Align
 // In D3 it switches to the screen ortho by itself and works as a HUD.
 // For text that must stay screen-fixed in ANY mode, wrap the call in ScopedScreenOrtho.
 // Color is the current one: set it with setColor() BEFORE calling it.
-void print2( Real x, Real y     , char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
-void print2( Vector2 const & pos, char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
+void printHUD( Real x, Real y     , char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
+void printHUD( Vector2 const & pos, char const * text, Font font = Font::Bitmap9x15, Align align = Align::Left );
+
+void printWorld2( Real x, Real y     , char const* text, Font font = Font::Bitmap9x15, Align align = Align::Left );
+void printWorld2( Vector2 const & pos, char const* text, Font font = Font::Bitmap9x15, Align align = Align::Left );
 
 // Print bitmap text at a 3D point (in current matrices, without switching).
 void print3( Vector3 const & pos, char const * text, Font font = Font::Bitmap9x15 );

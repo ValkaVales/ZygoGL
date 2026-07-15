@@ -77,7 +77,6 @@ private:
   Params params;
 
   std::vector<std::string> curve_names;
-
   CircularBufferForObjects<ValItem> values;
 
   // Points into the newest buffer slot; valid only between createNewCurValItem() and the matching addValue() calls (the next push may reuse the slot).

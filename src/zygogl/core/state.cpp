@@ -70,12 +70,27 @@ void setScale( Real x_scale, Real y_scale, Real z_scale )
 // ------------------------------------------------------------------------------------ ScopedNoLighting
 ScopedNoLighting::ScopedNoLighting()
   : lighting_was_enabled   ( false )
-  , depth_test_was_enabled ( false )
-  , depth_write_was_enabled( false )
 {
   lighting_was_enabled =
     glIsEnabled( GL_LIGHTING ) == GL_TRUE;
 
+  glDisable( GL_LIGHTING );
+}
+
+ScopedNoLighting::~ScopedNoLighting()
+{
+  if ( lighting_was_enabled )
+    glEnable( GL_LIGHTING );
+  else
+    glDisable( GL_LIGHTING );
+}
+
+
+// ------------------------------------------------------------------------------------ ScopedNoDepth
+ScopedNoDepth::ScopedNoDepth()
+  : depth_test_was_enabled ( false )
+  , depth_write_was_enabled( false )
+{
   depth_test_was_enabled =
     glIsEnabled( GL_DEPTH_TEST ) == GL_TRUE;
 
@@ -85,12 +100,11 @@ ScopedNoLighting::ScopedNoLighting()
   depth_write_was_enabled =
     depth_write == GL_TRUE;
 
-  glDisable( GL_LIGHTING );
   glDisable( GL_DEPTH_TEST );
   glDepthMask( GL_FALSE );
 }
 
-ScopedNoLighting::~ScopedNoLighting()
+ScopedNoDepth::~ScopedNoDepth()
 {
   glDepthMask(
     depth_write_was_enabled
@@ -102,11 +116,6 @@ ScopedNoLighting::~ScopedNoLighting()
     glEnable( GL_DEPTH_TEST );
   else
     glDisable( GL_DEPTH_TEST );
-
-  if ( lighting_was_enabled )
-    glEnable( GL_LIGHTING );
-  else
-    glDisable( GL_LIGHTING );
 }
 
 
