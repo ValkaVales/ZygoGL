@@ -140,10 +140,14 @@
     <ClCompile Include="src\zygogl\input\mouse.cpp">
       <Filter>zygogl\input</Filter>
     </ClCompile>
-    <ClCompile Include="src\zygogl\draw\draw_hud.cpp" />
-    <ClCompile Include="src\zygogl\draw\draw_world2.cpp" />
     <ClCompile Include="src\zygogl\debug\phys_drawer.cpp">
       <Filter>zygogl\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\draw_hud.cpp">
+      <Filter>zygogl\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\zygogl\draw\draw_world2.cpp">
+      <Filter>zygogl\draw</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

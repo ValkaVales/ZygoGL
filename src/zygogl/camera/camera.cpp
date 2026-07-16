@@ -28,6 +28,12 @@ namespace
   // Vertical rotation is stopped this close to the poles (world +Z/-Z) so the view can never flip over the top.
   // sin(89 deg); raise toward 1.0 to allow steeper looks, lower for a wider dead zone.
   const Real MAX_PITCH_SIN = (Real)0.99984769515639127;
+
+
+  // pi / 360: converts a full FOV in degrees directly
+  // to its half-angle in radians.
+  const Real HALF_DEG_TO_RAD          = (Real)0.00872664625997164788;
+  const Real MIN_CURSOR_RAY_FORWARD   = (Real)1e-6;
 }
 
 
@@ -146,11 +152,6 @@ void Camera::updateScreen()
   case Mode::D2_CENTERED:  setOrthoCentered ();  break;
   case Mode::D3         :  setPerspective   ();  break;
   }
-}
-
-bool Camera::isMode2D() const
-{
-  return mode == Mode::D2_HUD || mode == Mode::D2_CENTERED;
 }
 
 void Camera::setPerspective()
@@ -347,7 +348,6 @@ void Camera::zoomToCursor( int x, int y, Real delta )
   if ( mode == Mode::D2_CENTERED )
   {
     Real old_zoom = view_2d_zoom;
-
     Real new_zoom = old_zoom * ( delta > REAL_ZERO ? ZOOM_2D_STEP : REAL_ONE / ZOOM_2D_STEP );
     toRange( new_zoom, MIN_ZOOM_2D, MAX_ZOOM_2D );
 
@@ -359,8 +359,8 @@ void Camera::zoomToCursor( int x, int y, Real delta )
     Real half_width  = (Real)screen_width  * REAL_HALF;
     Real half_height = (Real)screen_height * REAL_HALF;
 
-    view_2d_center.x += ( (Real)x - half_width  ) * ( old_zoom - new_zoom );
-    view_2d_center.y += ( half_height - (Real)y ) * ( old_zoom - new_zoom );
+    view_2d_center.x += ((Real)x  - half_width) * (old_zoom - new_zoom);
+    view_2d_center.y += (half_height - (Real)y) * (old_zoom - new_zoom);
 
     view_2d_zoom = new_zoom;
 
@@ -369,13 +369,31 @@ void Camera::zoomToCursor( int x, int y, Real delta )
   }
 
   Real old_distance = view_distance;
-
   Real new_distance = old_distance + delta;
   toRange( new_distance, min_view_distance, max_view_distance );
 
   if ( eq( new_distance, old_distance ) ) // fully clamped, nothing to do
     return;
 
+  Vector3 ray = cursorRayDirection( x, y );
+  Real ray_forward = ray * view;
+
+  // A valid perspective ray must point into the forward camera hemisphere.
+  if ( ray_forward <= MIN_CURSOR_RAY_FORWARD )
+  {
+    zoom( new_distance - old_distance );
+    return;
+  }
+
+  Real applied_delta = new_distance - old_distance;
+
+  // delta > 0:  zoom out, move opposite to the cursor ray.
+  // delta < 0:  zoom in , move along the cursor ray.
+  Real move_along_ray = -applied_delta / ray_forward;
+  pos += ray * move_along_ray;
+  view_distance = new_distance;
+
+/*
   Vector3 target;
   if ( !worldPointUnderCursor( x, y, target ) )
   {
@@ -383,14 +401,13 @@ void Camera::zoomToCursor( int x, int y, Real delta )
     return;
   }
 
-  // Scale the camera position (and, implicitly, the look-at target) about
-  // the point under the cursor. Because both endpoints are scaled about the
-  // same point, the view direction is preserved and the new eye-to-target
-  // distance is exactly (new_distance / old_distance) * old_distance.
+  // Scale the camera position (and, implicitly, the look-at target) about the point under the cursor.
+  // Because both endpoints are scaled about the same point, the view direction is preserved and the new eye-to-target distance is exactly (new_distance / old_distance) * old_distance.
   Real s = new_distance / old_distance;
 
-  pos           = target + ( pos - target ) * s;
-  view_distance = new_distance;
+  pos = target + (pos - target) * s;
+  view_distance = new_distance; // TODO: fix this!!
+*/
 }
 
 void Camera::moveLeft( Real delta )
@@ -463,14 +480,14 @@ void Camera::updateCameraPos()
   glScaled( world_scale.x, world_scale.y, world_scale.z );
 }
 
-bool Camera::worldPointUnderCursor( int x, int y, Vector3 & out ) const
+/*
+bool Camera::worldPointUnderCursor( int x, int y, Vector3& out ) const
 {
   GLint    viewport[4];
   GLdouble modelview[16];
   GLdouble projection[16];
 
-  // These reflect the last updateCameraPos() (the previous frame), i.e. the
-  // current camera pose - exactly what we want for picking.
+  // These reflect the last updateCameraPos() (the previous frame), i.e. the current camera pose - exactly what we want for picking.
   glGetIntegerv( GL_VIEWPORT,          viewport );
   glGetDoublev ( GL_MODELVIEW_MATRIX,  modelview );
   glGetDoublev ( GL_PROJECTION_MATRIX, projection );
@@ -485,17 +502,65 @@ bool Camera::worldPointUnderCursor( int x, int y, Vector3 & out ) const
     return false;   // background / far plane - no geometry to zoom toward
 
   GLdouble wx = 0.0, wy = 0.0, wz = 0.0;
-  if ( gluUnProject( (GLdouble)x, (GLdouble)gl_y, (GLdouble)depth,
-                     modelview, projection, viewport, &wx, &wy, &wz ) != GL_TRUE )
+  if ( GL_TRUE != gluUnProject( (GLdouble)x, (GLdouble)gl_y, (GLdouble)depth, modelview, projection, viewport, &wx, &wy, &wz ) )
     return false;
 
-  // modelview includes the world scale (glScaled), so unproject returns a
-  // point in pre-scale space. pos/view live in gluLookAt space (after the
-  // scale), so convert back. With the default scale (1,1,1) this is a no-op.
+  // modelview includes the world scale (glScaled), so unproject returns a point in pre-scale space.
+  // pos/view live in gluLookAt space (after the scale), so convert back.
+  // With the default scale (1,1,1) this is a no-op.
   out = Vector3( (Real)wx * world_scale.x,
                  (Real)wy * world_scale.y,
                  (Real)wz * world_scale.z );
   return true;
+}
+*/
+
+Vector3 Camera::cursorRayDirection( int x, int y ) const
+{
+  int width  = screen_width;
+  int height = screen_height;
+
+  applyMin( width , 1 );
+  applyMin( height, 1 );
+
+  // Window coordinates have their origin at the top-left.
+  // Convert them to normalized device coordinates.
+  //
+  // Dividing by width/height makes:
+  //
+  //   x == width  / 2
+  //   y == height / 2
+  //
+  // map exactly to the camera view direction.
+  Real ndc_x = -REAL_ONE + (Real)2.0 * (Real)x / (Real)width;
+  Real ndc_y =  REAL_ONE - (Real)2.0 * (Real)y / (Real)height;
+
+  Vector3 right = view.crossProduct( up );
+  right.normalize();
+
+  // Rebuild a strictly orthogonal camera-up vector.
+  Vector3 camera_up = right.crossProduct( view );
+  camera_up.normalize();
+
+  Real tan_half_fov = std::tan( fov * HALF_DEG_TO_RAD );
+  Real aspect = (Real)width / (Real)height;
+
+  Vector3 ray = view 
+    + right     * (ndc_x * tan_half_fov * aspect)
+    + camera_up * (ndc_y * tan_half_fov);
+
+  ray.normalize();
+  return ray;
+}
+
+Vector3 Camera::viewPoint() const
+{
+  return pos + view * view_distance;
+}
+
+void Camera::restorePos( Vector3 const & view_point )
+{
+  pos = view_point - view * view_distance;
 }
 
 } // namespace gl

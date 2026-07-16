@@ -109,7 +109,7 @@ public:
   // D3: via the depth buffer (requires a frame to have been drawn); falls back to zoom()
   //     when there is no geometry under the cursor.
   // D2_CENTERED: analytic. D2_HUD: does nothing.
-  void zoomToCursor ( int x, int y, Real delta );
+  void zoomToCursor( int x, int y, Real delta );
 
   // Zoom toward the screen center. delta > 0 zooms out. D2_HUD does nothing.
   void zoom         ( Real delta );
@@ -141,14 +141,18 @@ private:
   void setOrthoCentered();
   void applyScreenOrtho(); // switch on the screen ortho projection WITHOUT saving matrices
 
-  bool isMode2D() const;
+  inline bool isMode2D() const { return mode == Mode::D2_HUD || mode == Mode::D2_CENTERED; }
 
   // World point under a window pixel via depth read + unproject (D3).
   // Returns false when the pixel shows background (far plane).
-  bool worldPointUnderCursor( int x, int y, Vector3 & out ) const;
+  //bool worldPointUnderCursor( int x, int y, Vector3 & out ) const;
 
-  Vector3 viewPoint() const { return pos + view * view_distance; }
-  void restorePos( Vector3 const & view_point ) { pos = view_point - view * view_distance; }
+  // Unit world-space ray through a window pixel (D3).
+  Vector3 cursorRayDirection( int x, int y ) const;
+
+  //
+  Vector3 viewPoint() const;
+  void restorePos( Vector3 const& view_point );
 };
 
 } // namespace gl

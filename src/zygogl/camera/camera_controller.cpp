@@ -47,13 +47,24 @@ void CameraController::onMove( int x, int y )
   }
 
   // D3 (in D2_HUD every camera method is a no-op anyway).
-  if ( middleButtonPressed() || ctrlActive() )
-    pan( dx, dy );
-  else
+  if ( leftButtonPressed() )
+  {
+    if ( ctrlActive() )
+      pan( dx, dy );
+    else
+      orbit( dx, dy );
+  } else
+  if ( middleButtonPressed() )
+  {
+    if ( shiftActive() )
+      orbit( dx, dy );
+    else
+      pan( dx, dy );
+  } else
   if ( rightButtonPressed() )
+  {
     dolly( dy );
-  else
-    orbit( dx, dy );
+  }
 
   camera->updateCameraPos();
 }
@@ -63,7 +74,7 @@ void CameraController::onWheel( int x, int y, int direction )
   Real speed = zoom_speed;
 
   if ( ctrlActive() )
-    speed *= (Real)10.0;
+    speed *= (Real)5.0;
 
   // Zoom toward the point under the cursor.
   // D3 falls back to center zoom when there is no geometry there;

@@ -3,11 +3,12 @@
 // Standard mouse camera control.
 //
 // D3 mode:
-//    LMB drag          - orbit around the view point
-//    MMB (wheel) drag  - pan
-//    Ctrl + any drag   - pan (legacy binding, kept)
-//    RMB drag (vert.)  - dolly: drag down - zoom out, drag up - zoom in
-//    wheel             - zoom toward the cursor (x10 faster with Ctrl)
+//    LMB drag                  - orbit around the view point
+//    Shift + MMB (wheel) drag  - orbit around the view point
+//    MMB (wheel) drag          - pan
+//    Ctrl + LBM drag           - pan
+//    RMB drag (vert.)          - dolly: drag down - zoom out, drag up - zoom in
+//    wheel                     - zoom toward the cursor (x5 faster with Ctrl)
 //
 // D2_CENTERED mode:
 //    LMB / MMB drag    - pan (the content follows the cursor)
