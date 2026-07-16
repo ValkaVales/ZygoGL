@@ -1,4 +1,5 @@
 #include "draw_hud.h"
+#include <zygo/core/assert.h>
 #include <zygogl/core/state.h>
 #include <zygogl/core/glut_include.h>
 
@@ -81,6 +82,7 @@ void fillRectHUD( Vector2 const & p1, Vector2 const & p2, uint color )
 
 void fillCircleHUD( Real x, Real y, Real r, uint color, int vertex_count )
 {
+  ZgAssert( vertex_count >= 3 );
   ScopedHUD screen;
 
   setColor( color );

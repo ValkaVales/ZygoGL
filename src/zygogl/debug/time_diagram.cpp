@@ -38,6 +38,10 @@ TimeDiagram::Params::Params(
   , expected_dt   ( expected_dt )
   , common_offset_and_scale ( common_offset_and_scale )
 {
+  ZgAssert( curves_count >= 1 );
+  ZgAssert( size.x > REAL_ZERO && size.y > REAL_ZERO );
+  ZgAssert( time_window > REAL_ZERO );
+  ZgAssert( expected_dt > REAL_ZERO );
 }
 
 uint TimeDiagram::Params::calcCapacity() const

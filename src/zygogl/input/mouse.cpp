@@ -1,3 +1,4 @@
+#include <zygo/core/assert.h>
 #include <zygogl/input/mouse.h>
 #include <zygogl/core/glut_include.h>
 #include <vector>
@@ -65,8 +66,16 @@ namespace
 
 void addMouseHandler( IMouseHandler * handler )
 {
-  if ( handler )
-    g_handlers.push_back( handler );
+  ZgAssert( handler != nullptr );
+  if ( handler == nullptr )
+    return;
+
+  bool const already_registered = (g_handlers.end() != std::find( g_handlers.begin(), g_handlers.end(), handler ));
+  ZgAssert( !already_registered );
+  if ( already_registered )
+    return;
+
+  g_handlers.push_back( handler );
 }
 
 void removeMouseHandler( IMouseHandler * handler )
