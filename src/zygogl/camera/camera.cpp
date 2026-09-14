@@ -558,6 +558,11 @@ Vector3 Camera::viewPoint() const
   return pos + view * view_distance;
 }
 
+void Camera::setViewPoint( Vector3 const & view_point )
+{
+  restorePos( view_point );
+}
+
 void Camera::restorePos( Vector3 const & view_point )
 {
   pos = view_point - view * view_distance;

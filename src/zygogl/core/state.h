@@ -3,6 +3,7 @@
 // Color, lighting, global scale, screen-space drawing guards.
 
 #include <zygo/core/types.h>
+#include <zygo/math/vector/vec3.h>
 
 
 namespace zygo {
@@ -17,6 +18,17 @@ void setColor( uint rgb );
 void enableLighting();
 void disableLighting();
 bool isLightingEnabled();
+
+// Aims the directional light along world_dir (the direction the light TRAVELS, so (-1,-1,-2) is a sun high up and behind the camera's left shoulder).
+//
+// glLight with GL_POSITION stores the value transformed by the modelview matrix AT THE MOMENT OF THE CALL.
+// 
+// enableLighting() runs before any camera matrix exists, so its light ends up fixed in EYE space:
+// it turns with the camera, and a surface keeps the same shade no matter which way it faces.
+// On a height field that removes the only cue that shows which bumps are up and which are down.
+// 
+// Call this once per frame, AFTER Camera::updateCameraPos(), to get a light fixed in the WORLD instead.
+void setLightDirection( Vector3 const & world_dir );
 
 
 // ------------------------------------------------------------------------------------ setScale

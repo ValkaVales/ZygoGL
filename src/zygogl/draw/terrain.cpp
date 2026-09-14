@@ -117,13 +117,17 @@ void drawGridXY( Real z, Real x_min, Real x_max, Real y_min, Real y_max, Real st
   glEnd();
 }
 
-void drawHeightFieldXY(
+void drawHeightFieldPatchXY(
   Real origin_x,
   Real origin_y,
   Real cell,
   int  nx,
   int  ny,
   Real const * heights,
+  int  ix0,
+  int  iy0,
+  int  patch_nx,
+  int  patch_ny,
   uint color,
   bool smooth_normals
 )
@@ -134,6 +138,18 @@ void drawHeightFieldXY(
   if ( nx < 2 || ny < 2 || cell <= REAL_ZERO )
     return;
 
+  int ix_begin = ( ix0 > 0 ) ? ix0 : 0;
+  int iy_begin = ( iy0 > 0 ) ? iy0 : 0;
+
+  int ix_end = ix0 + patch_nx; // one past the last NODE
+  int iy_end = iy0 + patch_ny;
+
+  if ( ix_end > nx ) ix_end = nx;
+  if ( iy_end > ny ) iy_end = ny;
+
+  if ( ix_end - ix_begin < 2 || iy_end - iy_begin < 2 )
+    return;
+
   setColor( color );
 
   glEnable( GL_POLYGON_OFFSET_FILL );
@@ -141,9 +157,9 @@ void drawHeightFieldXY(
 
   glBegin( GL_TRIANGLES );
 
-  for ( int iy = 0; iy < ny - 1; ++iy )
+  for ( int iy = iy_begin; iy < iy_end - 1; ++iy )
   {
-    for ( int ix = 0; ix < nx - 1; ++ix )
+    for ( int ix = ix_begin; ix < ix_end - 1; ++ix )
     {
       Real x0 = origin_x + ix       * cell;
       Real x1 = origin_x + (ix + 1) * cell;
@@ -207,13 +223,31 @@ void drawHeightFieldXY(
   glDisable( GL_POLYGON_OFFSET_FILL );
 }
 
-void drawHeightFieldWireXY(
+void drawHeightFieldXY(
   Real origin_x,
   Real origin_y,
   Real cell,
   int  nx,
   int  ny,
   Real const * heights,
+  uint color,
+  bool smooth_normals
+)
+{
+  drawHeightFieldPatchXY( origin_x, origin_y, cell, nx, ny, heights, 0, 0, nx, ny, color, smooth_normals );
+}
+
+void drawHeightFieldPatchWireXY(
+  Real origin_x,
+  Real origin_y,
+  Real cell,
+  int  nx,
+  int  ny,
+  Real const * heights,
+  int  ix0,
+  int  iy0,
+  int  patch_nx,
+  int  patch_ny,
   uint color,
   Real z_offset
 )
@@ -224,6 +258,18 @@ void drawHeightFieldWireXY(
   if ( nx < 2 || ny < 2 || cell <= REAL_ZERO )
     return;
 
+  int ix_begin = ( ix0 > 0 ) ? ix0 : 0;
+  int iy_begin = ( iy0 > 0 ) ? iy0 : 0;
+
+  int ix_end = ix0 + patch_nx;
+  int iy_end = iy0 + patch_ny;
+
+  if ( ix_end > nx ) ix_end = nx;
+  if ( iy_end > ny ) iy_end = ny;
+
+  if ( ix_end - ix_begin < 2 || iy_end - iy_begin < 2 )
+    return;
+
   ScopedNoLighting no_lighting;
 
   setColor( color );
@@ -231,9 +277,9 @@ void drawHeightFieldWireXY(
   glBegin( GL_LINES );
 
   // Lines along X.
-  for ( int iy = 0; iy < ny; ++iy )
+  for ( int iy = iy_begin; iy < iy_end; ++iy )
   {
-    for ( int ix = 0; ix < nx - 1; ++ix )
+    for ( int ix = ix_begin; ix < ix_end - 1; ++ix )
     {
       Real x0 = origin_x + ix       * cell;
       Real x1 = origin_x + (ix + 1) * cell;
@@ -248,9 +294,9 @@ void drawHeightFieldWireXY(
   }
 
   // Lines along Y.
-  for ( int ix = 0; ix < nx; ++ix )
+  for ( int ix = ix_begin; ix < ix_end; ++ix )
   {
-    for ( int iy = 0; iy < ny - 1; ++iy )
+    for ( int iy = iy_begin; iy < iy_end - 1; ++iy )
     {
       Real x  = origin_x + ix       * cell;
       Real y0 = origin_y + iy       * cell;
@@ -265,6 +311,20 @@ void drawHeightFieldWireXY(
   }
 
   glEnd();
+}
+
+void drawHeightFieldWireXY(
+  Real origin_x,
+  Real origin_y,
+  Real cell,
+  int  nx,
+  int  ny,
+  Real const * heights,
+  uint color,
+  Real z_offset
+)
+{
+  drawHeightFieldPatchWireXY( origin_x, origin_y, cell, nx, ny, heights, 0, 0, nx, ny, color, z_offset );
 }
 
 void drawHeightFieldXY(

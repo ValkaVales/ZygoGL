@@ -2,6 +2,7 @@
 #include <zygo/core/assert.h>
 #include <zygogl/core/state.h>
 #include <zygogl/core/glut_include.h>
+#include <cmath>
 
 
 namespace zygo {

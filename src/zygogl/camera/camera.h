@@ -79,6 +79,10 @@ public:
 
   Real viewDistance() const { return view_distance; }
 
+  // The point the camera orbits around (D3).
+  Vector3 viewPoint() const;
+  void setViewPoint( Vector3 const& view_point );
+
   // D2_CENTERED view state.
   Vector2 const & center2D() const { return view_2d_center; }
   Real            zoom2D  () const { return view_2d_zoom  ; }
@@ -151,7 +155,6 @@ private:
   Vector3 cursorRayDirection( int x, int y ) const;
 
   //
-  Vector3 viewPoint() const;
   void restorePos( Vector3 const& view_point );
 };
 

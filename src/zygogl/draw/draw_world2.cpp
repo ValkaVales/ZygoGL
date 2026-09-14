@@ -3,6 +3,7 @@
 #include <zygogl/core/state.h>
 #include <zygogl/core/window.h>
 #include <zygogl/core/glut_include.h>
+#include <cmath>
 
 
 namespace zygo {

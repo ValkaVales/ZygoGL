@@ -48,6 +48,20 @@ void enableLighting()
   glEnable( GL_LIGHT0 );
 }
 
+void setLightDirection( Vector3 const & world_dir )
+{
+  // w = 0 makes it directional; GL wants the direction TOWARDS the light, hence the minus.
+  GLfloat light_position[] =
+  {
+      (GLfloat)-world_dir.x
+    , (GLfloat)-world_dir.y
+    , (GLfloat)-world_dir.z
+    , 0.0f
+  };
+
+  glLightfv( GL_LIGHT0, GL_POSITION, light_position );
+}
+
 void disableLighting()
 {
   g_light_enabled = false;
