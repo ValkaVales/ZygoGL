@@ -1,14 +1,15 @@
 @echo off
 
 set SOURCE=D:\VS\ZygoGL
+set DEST0=D:\VS\TestMyGlLib
+set DEST1=D:\VS\TestZygoCore
 
-rem set DEST=D:\VS\TestMyGlLib
 rem set DEST=D:\VS\TitanBrusok
 rem set DEST=D:\VS\TestPID
-rem set DEST=D:\VS\PhysRigidBody
+set DEST=D:\VS\PhysRigidBody
 rem set DEST=D:\VS\_NeuroBook\NeuroBook00_COPY
 rem set DEST=D:\VS\TestCartPole
-set DEST=D:\VS\_TestsFromClaude\TestRobotConsole
+rem set DEST=D:\VS\_TestsFromClaude\TestRobotConsole
 
 
 rem set DEST=D:\VS\FlyingModels
@@ -44,6 +45,13 @@ rem call:myMkDir %DEST%\include
 
 copy %SOURCE%\x64\Debug\zygogl.lib %DEST%\lib\
 copy %SOURCE%\x64\Release\zygogl.lib %DEST%\lib_release\
+
+copy %SOURCE%\x64\Debug\zygogl.lib %DEST0%\lib\
+copy %SOURCE%\x64\Release\zygogl.lib %DEST0%\lib_release\
+
+copy %SOURCE%\x64\Debug\zygogl.lib %DEST1%\lib\
+copy %SOURCE%\x64\Release\zygogl.lib %DEST1%\lib_release\
+
 
 rem call:copyH common
 rem call:copyH graphics
