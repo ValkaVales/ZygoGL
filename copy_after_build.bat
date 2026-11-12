@@ -9,7 +9,7 @@ rem set DEST=D:\VS\TestPID
 set DEST=D:\VS\PhysRigidBody
 rem set DEST=D:\VS\_NeuroBook\NeuroBook00_COPY
 rem set DEST=D:\VS\TestCartPole
-rem set DEST=D:\VS\_TestsFromClaude\TestRobotConsole
+rem set DEST=D:\VS\_TestsFromClaude\TestRobotPPO
 
 
 rem set DEST=D:\VS\FlyingModels
