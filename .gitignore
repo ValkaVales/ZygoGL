@@ -1,3 +1,6 @@
 /.vs
 x64
-
+lib/
+lib_release/
+copy_after_build.bat
+*.vcxproj.user

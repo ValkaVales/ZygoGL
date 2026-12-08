@@ -1,0 +1,5 @@
+ZygoGL
+Copyright 2026 Oleksii Kharkov
+
+This product includes freeglut, Copyright (c) 1999-2000 Pawel W. Olszta,
+distributed under an X11-style license (see the notice in src/thirdparty/freeglut/*.h).
